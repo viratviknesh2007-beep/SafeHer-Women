@@ -474,25 +474,35 @@ function appendChatBubble(text, sender, tagLabel = null) {
   chatMessageBox.scrollTop = chatMessageBox.scrollHeight;
 }
 
-function generateSiriResponse(userInput, isDistressed) {
-  if (isDistressed) {
-    appendChatBubble(
-      `🚨 <strong>[SIRI DISTRESS DETECTION ACTIVED]</strong> Priya, I sense a high-concern danger situation in your message. Immediate escape routes:<br>
-       1. Turn into the nearest well-lit public space or store corridor.<br>
-       2. Click the emergency <button class="btn-danger" style="padding:0.3rem 0.6rem; font-size:0.75rem; border-radius:6px;" onclick="switchDashboardTab('sos')">SOS panic button</button> now.<br>
-       3. I have identified a <strong>Colaba Police Patrol Box</strong> 180m away. Tap Smart Route Map to navigate there instantly.`,
-      'ai',
-      'Distress Sentiments Detected / Threat Level High'
-    );
-  } else {
-    if (userInput.toLowerCase().includes('hello') || userInput.toLowerCase().includes('hi') || userInput.toLowerCase().includes('namaste')) {
-      appendChatBubble("Namaste! I am Siri, your SafeHer Safety Voice Assistant. Tell me how you feel or where you are commuting to, and I will assist you!", "ai");
-    } else if (userInput.toLowerCase().includes('legal') || userInput.toLowerCase().includes('rights')) {
-      appendChatBubble("👩‍⚖️ <strong>Indian Legal Rights:</strong> Under IPC Section 354D, tracking or cyber-stalking a woman constitutes a criminal offense. You have the right to register complaints anonymously. Tap 'Report Incident' to log structural alerts.", "ai");
-    } else if (userInput.toLowerCase().includes('counsel') || userInput.toLowerCase().includes('appointment')) {
-      appendChatBubble("🌿 <strong>Mental Counselling Desk:</strong> SafeHer has alliances with verified Indian therapists. You can easily click 'Book an Appointment' on the landing screen to log a private session.", "ai");
+async function generateSiriResponse(userInput, isDistressed) {
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: userInput })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      appendChatBubble(data.response, 'ai', data.emotion_detected);
+      if (data.is_distressed) {
+        switchDashboardTab('sos');
+        triggerSOSCoreSystem();
+      }
     } else {
-      appendChatBubble("I am scanning your local coordinates. Let me know if you would like me to overlay streetlights, review government scheme assistance, or test emergency voice triggers.", "ai");
+      throw new Error("API call failed");
+    }
+  } catch (err) {
+    console.error("Failed to generate Siri response:", err);
+    if (isDistressed) {
+      appendChatBubble(
+        `🚨 <strong>[SIRI DISTRESS DETECTION ACTIVE]</strong> Priya, I sense a high-concern danger situation. Immediate escape routes:<br>
+         1. Turn into the nearest well-lit public space or store corridor.<br>
+         2. Click the emergency <button class="btn-danger" style="padding:0.3rem 0.6rem; font-size:0.75rem; border-radius:6px;" onclick="switchDashboardTab('sos')">SOS panic button</button> now.`,
+        'ai',
+        'Distress Sentiments Detected / Threat Level High'
+      );
+    } else {
+      appendChatBubble("I am scanning your local coordinates. (Backend connection offline/error)", "ai");
     }
   }
 }
@@ -667,39 +677,43 @@ if (uploadBox) {
   });
 }
 
-function submitIncidentReport(event) {
+async function submitIncidentReport(event) {
   event.preventDefault();
   
   const category = document.getElementById('incident-category').value;
   const location = document.getElementById('incident-location').value;
   const details = document.getElementById('incident-details').value;
   const isAnon = document.getElementById('check-anon-submit').checked;
+  const fileInput = document.getElementById('incident-file-mock');
   
-  const newCard = document.createElement('div');
-  newCard.className = 'glass-panel recent-report-card';
-  newCard.style.borderLeftColor = 'var(--accent-pink)';
-  newCard.style.animation = 'fadeIn 0.5s ease-out';
+  const formData = new FormData();
+  formData.append('category', category);
+  formData.append('location', location);
+  formData.append('details', details);
+  formData.append('is_anonymous', isAnon);
+  if (fileInput.files.length > 0) {
+    formData.append('evidence_file', fileInput.files[0]);
+  }
   
-  newCard.innerHTML = `
-    <div class="recent-report-header">
-      <span class="report-tag" style="background: rgba(255, 94, 156, 0.15); color: var(--accent-pink);">${category}</span>
-      <span style="color: var(--text-muted);">Just now</span>
-    </div>
-    <p class="report-desc">"${details}"</p>
-    <span style="font-size: 0.8rem; color: var(--primary-purple); font-weight: 800;">
-      <i class="fa-solid fa-location-dot"></i> ${location} ${isAnon ? '(Anonymous Entry)' : ''}
-    </span>
-  `;
-  
-  recentReportsList.insertBefore(newCard, recentReportsList.children[1]);
-  
-  mapIncidentPin.style.display = 'block';
-  incidentForm.reset();
-  
-  document.getElementById('mock-upload-lbl').textContent = "Drag files here or click to browse";
-  document.getElementById('mock-upload-lbl').style.color = "var(--text-secondary)";
-  
-  alert("Anonymous Indian safety incident logged successfully! Security scores recalculated.");
+  try {
+    const res = await fetch('/api/incidents', {
+      method: 'POST',
+      body: formData
+    });
+    if (res.ok) {
+      alert("Anonymous Indian safety incident logged successfully! Security scores recalculated.");
+      incidentForm.reset();
+      document.getElementById('mock-upload-lbl').textContent = "Drag files here or click to browse";
+      document.getElementById('mock-upload-lbl').style.color = "var(--text-secondary)";
+      await loadIncidents();
+    } else {
+      const errData = await res.json();
+      alert("Failed to log incident: " + (errData.detail || "Unknown error"));
+    }
+  } catch (err) {
+    console.error("Error submitting incident report:", err);
+    alert("Network error: Could not log incident to backend.");
+  }
 }
 
 
@@ -713,33 +727,54 @@ const countdownTitle = document.getElementById('countdown-status-title');
 const countdownDesc = document.getElementById('countdown-desc');
 const cancelCheckinBtn = document.getElementById('btn-cancel-checkin');
 
-function startCheckinTimer(event) {
+async function startCheckinTimer(event) {
   event.preventDefault();
   
   const dest = document.getElementById('checkin-destination').value;
   const minutes = parseInt(document.getElementById('checkin-duration').value);
+  const passcode = document.getElementById('checkin-passcode').value;
+  const contactSelect = document.getElementById('checkin-contact-select').value;
   
-  checkinSeconds = minutes * 60;
-  
-  countdownCircle.classList.add('active');
-  cancelCheckinBtn.style.display = 'inline-flex';
-  countdownTitle.textContent = "Safe Check-In Active";
-  countdownTitle.style.color = "var(--accent-pink)";
-  countdownDesc.textContent = `Monitoring travel path to: ${dest}. If PIN validation fails, alert chains activate.`;
-  
-  updateTimerUI();
-  
-  clearInterval(checkinInterval);
-  checkinInterval = setInterval(() => {
-    checkinSeconds--;
-    updateTimerUI();
-    
-    if (checkinSeconds <= 0) {
+  try {
+    const res = await fetch('/api/check-in/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        destination: dest,
+        duration_minutes: minutes,
+        passcode: passcode,
+        contact_name: contactSelect
+      })
+    });
+    if (res.ok) {
+      checkinSeconds = minutes * 60;
+      
+      countdownCircle.classList.add('active');
+      cancelCheckinBtn.style.display = 'inline-flex';
+      countdownTitle.textContent = "Safe Check-In Active";
+      countdownTitle.style.color = "var(--accent-pink)";
+      countdownDesc.textContent = `Monitoring travel path to: ${dest}. If PIN validation fails, alert chains activate.`;
+      
+      updateTimerUI();
+      
       clearInterval(checkinInterval);
-      triggerSOSCoreSystem();
-      cancelCheckinTimer(true);
+      checkinInterval = setInterval(() => {
+        checkinSeconds--;
+        updateTimerUI();
+        
+        if (checkinSeconds <= 0) {
+          clearInterval(checkinInterval);
+          triggerSOSCoreSystem();
+          cancelCheckinTimer(true);
+        }
+      }, 1000);
+    } else {
+      const errData = await res.json();
+      alert("Failed to start check-in: " + (errData.detail || "Unknown error"));
     }
-  }, 1000);
+  } catch (err) {
+    console.error("Failed to start check-in:", err);
+  }
 }
 
 function updateTimerUI() {
@@ -750,13 +785,22 @@ function updateTimerUI() {
   }
 }
 
-function cancelCheckinTimer(isTimeout = false) {
+async function cancelCheckinTimer(isTimeout = false) {
   if (!isTimeout) {
     const pin = prompt("Enter 4-Digit Security PIN to cancel travel check-in:");
-    const actualPin = document.getElementById('checkin-passcode').value;
-    
-    if (pin !== actualPin) {
-      alert("INCORRECT PIN! Security alarm continues.");
+    try {
+      const res = await fetch('/api/check-in/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode: pin })
+      });
+      if (!res.ok) {
+        alert("INCORRECT PIN! Security alarm continues.");
+        return;
+      }
+    } catch (err) {
+      console.error("Failed to cancel check-in:", err);
+      alert("Server error when validating PIN. Check-in remains active.");
       return;
     }
   }
@@ -786,39 +830,31 @@ function closeAddContactModal() {
   addContactModal.style.display = 'none';
 }
 
-function saveNewContact(event) {
+async function saveNewContact(event) {
   event.preventDefault();
   
   const name = document.getElementById('new-contact-name').value;
   const phone = document.getElementById('new-contact-phone').value;
   const relation = document.getElementById('new-contact-relation').value;
   
-  const newCard = document.createElement('div');
-  newCard.className = `glass-panel contact-card`;
-  
-  newCard.innerHTML = `
-    <div class="contact-left">
-      <div class="contact-avatar"><i class="fa-solid fa-user-shield"></i></div>
-      <div class="contact-meta">
-        <h4>${name}</h4>
-        <p>${relation} | Backup Alert</p>
-        <span style="font-size: 0.8rem; color: var(--accent-pink); font-weight: 800;">${phone}</span>
-      </div>
-    </div>
-    <button class="contact-call-btn" onclick="callContactMock('${name}')"><i class="fa-solid fa-phone"></i></button>
-  `;
-  
-  contactsGrid.appendChild(newCard);
-  closeAddContactModal();
-  document.getElementById('add-contact-modal').querySelector('form').reset();
-  
-  const selector = document.getElementById('checkin-contact-select');
-  const opt = document.createElement('option');
-  opt.value = `${name} (${relation})`;
-  opt.textContent = name;
-  selector.appendChild(opt);
-  
-  alert(`${name} registered in emergency contact list!`);
+  try {
+    const res = await fetch('/api/contacts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, phone, relation })
+    });
+    if (res.ok) {
+      alert(`${name} registered in emergency contact list!`);
+      closeAddContactModal();
+      document.getElementById('add-contact-modal').querySelector('form').reset();
+      await loadContacts();
+    } else {
+      const errData = await res.json();
+      alert("Failed to save contact: " + (errData.detail || "Unknown error"));
+    }
+  } catch (err) {
+    console.error("Failed to save contact:", err);
+  }
 }
 
 function callContactMock(contactName) {
@@ -848,17 +884,30 @@ function closeCounsellingModal() {
   counsellingModal.style.display = 'none';
 }
 
-function submitCounsellingBooking(event) {
+async function submitCounsellingBooking(event) {
   event.preventDefault();
   
   const name = document.getElementById('counsel-name').value;
   const concern = document.getElementById('counsel-concern').value;
   const date = document.getElementById('counsel-date').value;
   
-  alert(`🌟 Counselling Session Booked successfully!\nName: ${name}\nConcern: ${concern}\nPreferred Date: ${date}\nOur verified therapists will reach you via email.`);
-  
-  closeCounsellingModal();
-  counsellingModal.querySelector('form').reset();
+  try {
+    const res = await fetch('/api/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, concern, preferred_date: date })
+    });
+    if (res.ok) {
+      alert(`🌟 Counselling Session Booked successfully!\nName: ${name}\nConcern: ${concern}\nPreferred Date: ${date}\nOur verified therapists will reach you via email.`);
+      closeCounsellingModal();
+      counsellingModal.querySelector('form').reset();
+    } else {
+      const errData = await res.json();
+      alert("Booking failed: " + (errData.detail || "Unknown error"));
+    }
+  } catch (err) {
+    console.error("Failed to book session:", err);
+  }
 }
 
 
@@ -1004,7 +1053,7 @@ if (reviewStars) {
   });
 }
 
-function submitReview(event) {
+async function submitReview(event) {
   event.preventDefault();
   
   const name = document.getElementById('review-name').value;
@@ -1012,65 +1061,226 @@ function submitReview(event) {
   const feedback = document.getElementById('review-feedback').value;
   const rating = parseInt(reviewRatingVal.value);
   
-  // Create new testimonial slide
-  const newSlide = document.createElement('div');
-  newSlide.className = 'testimonial-slide';
-  newSlide.innerHTML = `
-    <div class="testimonial-card">
-      <div class="testimonial-quote-icon">“</div>
-      <p class="testimonial-text">
-        "${feedback}"
-      </p>
-      <div class="testimonial-user">
-        <svg class="testimonial-avatar" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="50" cy="50" r="46" fill="#FFB703" fill-opacity="0.2"/>
-          <circle cx="50" cy="40" r="18" fill="#FFB703"/>
-          <path d="M15 78C15 63 30 55 50 55C70 55 85 63 85 78V82H15V78Z" fill="#FFB703"/>
-        </svg>
-        <div class="testimonial-details">
-          <div class="testimonial-name-group">
-            <span class="testimonial-name">${name}</span>
-            <span class="testimonial-expression">${'★'.repeat(rating)}</span>
-          </div>
-          <span class="testimonial-meta">
-            User | Home State: <span class="testimonial-state">${place}</span>
-          </span>
-        </div>
-      </div>
-    </div>
-  `;
-  
-  const track = document.getElementById('testimonial-slider-track');
-  if (track) {
-    track.appendChild(newSlide);
+  try {
+    const res = await fetch('/api/reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, place, feedback, rating })
+    });
+    if (res.ok) {
+      alert("Thank you for sharing your experience! Your review has been added.");
+      closeReviewModal();
+      document.getElementById('review-name').value = '';
+      document.getElementById('review-place').value = '';
+      document.getElementById('review-feedback').value = '';
+      reviewRatingVal.value = 5;
+      
+      // Reload reviews from backend
+      await loadReviews();
+      // Go to new slide
+      setTestimonial(totalTestimonials - 1);
+    } else {
+      const errData = await res.json();
+      alert("Review submission failed: " + (errData.detail || "Unknown error"));
+    }
+  } catch (err) {
+    console.error("Error submitting review:", err);
   }
-  
-  const dotsContainer = document.getElementById('carousel-dots-container');
-  if (dotsContainer) {
-    const newDot = document.createElement('div');
-    newDot.className = 'carousel-dot';
-    const newIdx = totalTestimonials;
-    newDot.onclick = () => setTestimonial(newIdx);
-    dotsContainer.appendChild(newDot);
-    totalTestimonials++;
-    
-    // Update dots reference
-    dots = document.querySelectorAll('.carousel-dot');
-  }
-  
-  alert("Thank you for sharing your experience! Your review has been added.");
-  closeReviewModal();
-  document.getElementById('review-name').value = '';
-  document.getElementById('review-place').value = '';
-  document.getElementById('review-feedback').value = '';
-  
-  // Reset stars
-  reviewRatingVal.value = 5;
-  reviewStars.forEach(s => {
-    s.classList.add('active');
-    s.style.color = 'var(--warning-yellow)';
-  });
-  
-  // Go to new slide
-  setTestimonial(totalTestimonials - 1);
 }
+
+// --- API Loader Helpers ---
+
+async function loadReviews() {
+  try {
+    const res = await fetch('/api/reviews');
+    const reviews = await res.json();
+    const track = document.getElementById('testimonial-slider-track');
+    const dotsContainer = document.getElementById('carousel-dots-container');
+    if (!track) return;
+    
+    track.innerHTML = '';
+    if (dotsContainer) dotsContainer.innerHTML = '';
+    totalTestimonials = reviews.length;
+    
+    reviews.forEach((review, idx) => {
+      const slide = document.createElement('div');
+      slide.className = 'testimonial-slide';
+      
+      // Format rating stars
+      const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+      
+      // Generate a color based on ID to look neat
+      const avatarColors = ['#FF5E9C', '#6C63FF', '#00C2A8', '#FFB703'];
+      const color = avatarColors[review.id % avatarColors.length];
+      
+      slide.innerHTML = `
+        <div class="testimonial-card">
+          <div class="testimonial-quote-icon">“</div>
+          <p class="testimonial-text">
+            "${review.feedback}"
+          </p>
+          <div class="testimonial-user">
+            <svg class="testimonial-avatar" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="50" cy="50" r="46" fill="${color}" fill-opacity="0.2"/>
+              <circle cx="50" cy="40" r="18" fill="${color}"/>
+              <path d="M15 78C15 63 30 55 50 55C70 55 85 63 85 78V82H15V78Z" fill="${color}"/>
+            </svg>
+            <div class="testimonial-details">
+              <div class="testimonial-name-group">
+                <span class="testimonial-name">${review.name}</span>
+                <span class="testimonial-expression" style="color: var(--warning-yellow);">${stars}</span>
+              </div>
+              <span class="testimonial-meta">
+                User | Home State: <span class="testimonial-state">${review.place}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      `;
+      track.appendChild(slide);
+      
+      if (dotsContainer) {
+        const dot = document.createElement('div');
+        dot.className = `carousel-dot ${idx === activeTestimonial ? 'active' : ''}`;
+        dot.onclick = () => setTestimonial(idx);
+        dotsContainer.appendChild(dot);
+      }
+    });
+    
+    dots = document.querySelectorAll('.carousel-dot');
+    updateTestimonialPosition();
+  } catch (err) {
+    console.error("Failed to load reviews:", err);
+  }
+}
+
+async function loadContacts() {
+  try {
+    const res = await fetch('/api/contacts');
+    const contacts = await res.json();
+    const contactsGrid = document.getElementById('contacts-grid-box');
+    const selector = document.getElementById('checkin-contact-select');
+    if (!contactsGrid) return;
+    
+    contactsGrid.innerHTML = '';
+    if (selector) {
+      selector.innerHTML = '<option value="Family contacts">Family Contacts Group</option>';
+    }
+    
+    contacts.forEach(contact => {
+      const isAuthority = contact.relation === 'Support Center';
+      const card = document.createElement('div');
+      card.className = `glass-panel contact-card ${isAuthority ? 'authority' : ''}`;
+      
+      let avatarIcon = 'fa-user-shield';
+      if (contact.name.includes('Sister')) avatarIcon = 'fa-house-chimney-user';
+      else if (contact.relation.includes('Friend')) avatarIcon = 'fa-heart';
+      else if (isAuthority) {
+        avatarIcon = contact.name.includes('Police') ? 'fa-shield-halved' : 'fa-building-shield';
+      }
+      
+      card.innerHTML = `
+        <div class="contact-left">
+          <div class="contact-avatar"><i class="fa-solid ${avatarIcon}"></i></div>
+          <div class="contact-meta">
+            <h4>${contact.name}</h4>
+            <p>${contact.relation} | Alert Channel</p>
+            <span style="font-size: 0.8rem; color: ${isAuthority ? 'var(--teal-safety)' : 'var(--accent-pink)'}; font-weight: 800;">${contact.phone}</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.4rem;">
+          <button class="contact-call-btn" onclick="callContactMock('${contact.name}')"><i class="fa-solid fa-phone"></i></button>
+          ${!isAuthority ? `<button class="contact-call-btn" style="background: rgba(255, 59, 48, 0.1); color: var(--danger-red);" onclick="deleteContact(${contact.id})"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+        </div>
+      `;
+      contactsGrid.appendChild(card);
+      
+      if (selector && !isAuthority) {
+        const opt = document.createElement('option');
+        opt.value = contact.name;
+        opt.textContent = contact.name;
+        selector.appendChild(opt);
+      }
+    });
+    bindHoverInteractions();
+  } catch (err) {
+    console.error("Failed to load contacts:", err);
+  }
+}
+
+async function deleteContact(id) {
+  if (!confirm("Are you sure you want to remove this emergency contact?")) return;
+  try {
+    const res = await fetch(`/api/contacts/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      alert("Contact deleted successfully!");
+      await loadContacts();
+    }
+  } catch (err) {
+    console.error("Failed to delete contact:", err);
+  }
+}
+
+async function loadIncidents() {
+  try {
+    const res = await fetch('/api/incidents');
+    const incidents = await res.json();
+    const list = document.querySelector('.recent-reports-panel');
+    if (!list) return;
+    
+    // Clear reports list
+    list.innerHTML = '<h3 style="font-weight: 800; margin-bottom: 1rem;">Recent Regional Logs</h3>';
+    
+    incidents.forEach((inc, idx) => {
+      const card = document.createElement('div');
+      card.className = 'glass-panel recent-report-card';
+      card.style.borderLeftColor = 'var(--accent-pink)';
+      card.style.animation = 'fadeIn 0.5s ease-out';
+      
+      const timeText = formatTimeAgo(new Date(inc.created_at));
+      
+      let evidenceHtml = '';
+      if (inc.evidence_filename) {
+        evidenceHtml = `<br><a href="/uploads/${inc.evidence_filename}" target="_blank" style="font-size: 0.75rem; color: var(--teal-safety); text-decoration: underline;"><i class="fa-solid fa-file-image"></i> View Attached Evidence</a>`;
+      }
+      
+      card.innerHTML = `
+        <div class="recent-report-header">
+          <span class="report-tag" style="background: rgba(255, 94, 156, 0.15); color: var(--accent-pink);">${inc.category}</span>
+          <span style="color: var(--text-muted);">${timeText}</span>
+        </div>
+        <p class="report-desc">"${inc.details}"</p>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
+          <span style="font-size: 0.8rem; color: var(--primary-purple); font-weight: 800;">
+            <i class="fa-solid fa-location-dot"></i> ${inc.location} ${inc.is_anonymous ? '(Anonymous Entry)' : ''}
+          </span>
+          ${evidenceHtml}
+        </div>
+      `;
+      list.appendChild(card);
+      
+      if (idx === 0) {
+        const pin = document.getElementById('map-pin-incident');
+        if (pin) pin.style.display = 'block';
+      }
+    });
+    bindHoverInteractions();
+  } catch (err) {
+    console.error("Failed to load incidents:", err);
+  }
+}
+
+function formatTimeAgo(date) {
+  const seconds = Math.floor((new Date() - date) / 1000);
+  if (seconds < 60) return "Just now";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return date.toLocaleDateString();
+}
+
+// Initial API Load calls on script finish execution
+loadReviews();
+loadContacts();
+loadIncidents();
