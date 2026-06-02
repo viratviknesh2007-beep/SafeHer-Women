@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SafeHer - AI-Powered Women Safety & Social Impact Platform. Explore real-time emergency assistance, smart route navigation, Siri-guided chatbot assistance, and community impact.">
+  <title>SafeHer - AI-Powered Women Safety & Social Impact Platform</title>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- 3. HEART CUSTOM CURSOR -->
+  <div class="custom-cursor" id="custom-cursor"></div>
+  <div class="custom-cursor-glow" id="custom-cursor-glow"></div>
+
+  <!-- SOS Strobe Flash Overlay (Hidden by Default) -->
+  <div class="sos-strobe-overlay" id="sos-strobe"></div>
+
+  <!-- Header Navigation -->
+  <header id="main-header">
+    <a href="#" class="logo" onclick="switchView('landing')">
+      <div class="logo-icon">
+        <svg viewBox="0 0 100 100" style="width: 24px; height: 24px;">
+          <path d="M55,10 C40,10 30,20 30,35 C30,42 35,48 40,52 C35,60 25,65 15,75 C10,80 10,95 10,95 L90,95 C90,95 90,80 85,75 C75,65 65,60 60,52 C65,48 70,42 70,35 C70,20 60,10 55,10 Z" fill="#000"/>
+          <circle cx="50" cy="35" r="15" fill="#000"/>
+        </svg>
+      </div>
+      <span>SafeHer</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#" onclick="switchView('landing')">Home</a></li>
+      <li><a href="#features-section">Features Support</a></li>
+      <li><a href="#testimonials-section">Impact Stories</a></li>
+      <li><a href="#" onclick="switchView('dashboard', 'sos')">Emergency SOS</a></li>
+    </ul>
+    <div class="header-actions">
+      <button class="theme-toggle" id="theme-btn" title="Toggle Theme">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      <a href="#" class="btn-primary" onclick="switchView('dashboard')">
+        <i class="fa-solid fa-table-columns"></i> Launch App
+      </a>
+    </div>
+  </header>
+
+  <!-- VIEW 1: LANDING PAGE -->
+  <section class="view-section active" id="landing-view">
+    
+    <!-- Hero Section -->
+    <div class="hero-container">
+      <div class="hero-content">
+        <!-- Re-aligned and super visible titles -->
+        <h1 class="hero-title">
+          YOUR SAFETY.<br>
+          YOUR VOICE.<br>
+          <span>YOUR POWER.</span>
+        </h1>
+        <p class="hero-desc">
+          AI-powered safety assistance, emergency SOS support, safe route planning, and community-driven social impact for women across India.
+        </p>
+        
+        <!-- Important Pink voice assistant button -->
+        <button class="btn-hey-safeher" id="btn-voice-assistant-hey" onclick="activateVoiceAssistantHey()">
+          <i class="fa-solid fa-microphone"></i> Just say "Hey SafeHer"
+        </button>
+
+        <div class="hero-actions" style="margin-top: 0.5rem;">
+          <a href="#" class="btn-danger" onclick="switchView('dashboard', 'sos')">
+            <i class="fa-solid fa-circle-exclamation animate-pulse"></i> Get Protected Now
+          </a>
+          <a href="#features-section" class="btn-secondary">
+            Explore Features <i class="fa-solid fa-arrow-down"></i>
+          </a>
+        </div>
+        
+        <!-- Interactive Landing Score Tool -->
+        <div class="glass-panel interactive-score-card">
+          <div class="score-hud">
+            <div>
+              <h4 style="font-weight: 900; font-size: 1.15rem; color: var(--text-primary);">AI Risk Predictor Simulator</h4>
+              <p class="score-lbl">Drag factors to simulate safety predictions</p>
+            </div>
+            <div class="score-value-container">
+              <span class="score-big-num" id="landing-score-num">95</span>
+              <span class="score-lbl">/100</span>
+              <div class="score-status-tag" id="landing-score-tag">Safe</div>
+            </div>
+          </div>
+          
+          <div class="slider-group">
+            <div class="slider-labels">
+              <span>Time of Day</span>
+              <span id="lbl-val-time">Daylight (12:00 PM)</span>
+            </div>
+            <input type="range" min="1" max="3" value="1" class="custom-slider" id="slider-time">
+          </div>
+          
+          <div class="slider-group">
+            <div class="slider-labels">
+              <span>Location Context</span>
+              <span id="lbl-val-loc">Commercial Hub / Safe Area</span>
+            </div>
+            <input type="range" min="1" max="3" value="1" class="custom-slider" id="slider-loc">
+          </div>
+        </div>
+      </div>
+      
+      <!-- Interactive SVG Animated Vector Woman Graphic -->
+      <div class="hero-visual">
+        <div class="illustration-wrapper">
+          <svg class="illustration-img" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gradient-woman-face" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFD1BA"/>
+                <stop offset="100%" stop-color="#FFB08E"/>
+              </linearGradient>
+              <linearGradient id="gradient-woman-hair" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2B1B17"/>
+                <stop offset="100%" stop-color="#5C463F"/>
+              </linearGradient>
+              <linearGradient id="gradient-umbrella" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FF5E9C"/>
+                <stop offset="100%" stop-color="#E63946"/>
+              </linearGradient>
+              <linearGradient id="gradient-shield-glow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FF5E9C"/>
+                <stop offset="100%" stop-color="#E63946"/>
+              </linearGradient>
+            </defs>
+            <circle cx="250" cy="250" r="220" fill="#FF5E9C" fill-opacity="0.05"/>
+            
+            <!-- Raindrops Animation -->
+            <g id="raindrops">
+              <line x1="200" y1="50" x2="190" y2="90" stroke="#06D6A0" stroke-width="3" stroke-linecap="round" opacity="0.6">
+                <animate attributeName="y1" values="-20;140" dur="0.8s" repeatCount="indefinite" />
+                <animate attributeName="y2" values="20;180" dur="0.8s" repeatCount="indefinite" />
+              </line>
+              <line x1="260" y1="20" x2="250" y2="60" stroke="#06D6A0" stroke-width="3" stroke-linecap="round" opacity="0.8">
+                <animate attributeName="y1" values="-50;130" dur="0.7s" repeatCount="indefinite" />
+                <animate attributeName="y2" values="-10;170" dur="0.7s" repeatCount="indefinite" />
+              </line>
+              <line x1="310" y1="70" x2="300" y2="110" stroke="#06D6A0" stroke-width="3" stroke-linecap="round" opacity="0.7">
+                <animate attributeName="y1" values="0;150" dur="0.9s" repeatCount="indefinite" />
+                <animate attributeName="y2" values="40;190" dur="0.9s" repeatCount="indefinite" />
+              </line>
+              <line x1="160" y1="80" x2="150" y2="120" stroke="#06D6A0" stroke-width="3" stroke-linecap="round" opacity="0.5">
+                <animate attributeName="y1" values="-30;120" dur="0.85s" repeatCount="indefinite" />
+                <animate attributeName="y2" values="10;160" dur="0.85s" repeatCount="indefinite" />
+              </line>
+              <line x1="360" y1="40" x2="350" y2="80" stroke="#06D6A0" stroke-width="3" stroke-linecap="round" opacity="0.6">
+                <animate attributeName="y1" values="-10;130" dur="0.75s" repeatCount="indefinite" />
+                <animate attributeName="y2" values="30;170" dur="0.75s" repeatCount="indefinite" />
+              </line>
+              <line x1="280" y1="10" x2="270" y2="50" stroke="#06D6A0" stroke-width="3" stroke-linecap="round" opacity="0.6">
+                <animate attributeName="y1" values="-40;140" dur="0.65s" repeatCount="indefinite" />
+                <animate attributeName="y2" values="0;180" dur="0.65s" repeatCount="indefinite" />
+              </line>
+            </g>
+
+            <!-- Umbrella Stick (behind everything) -->
+            <path d="M250 110 L250 350 C250 370 230 370 230 350" stroke="#FFF" stroke-width="8" stroke-linecap="round" fill="none"/>
+
+            <!-- Woman - Original Red Dress -->
+            <!-- Back Hair -->
+            <path d="M160 170 C140 100 240 80 250 80 C260 80 360 100 340 170 C310 180 320 280 340 330 C310 320 280 340 250 330 C220 340 190 320 160 330 C180 280 190 180 160 170 Z" fill="url(#gradient-woman-hair)">
+              <animate attributeName="d" 
+                       values="M160 170 C140 100 240 80 250 80 C260 80 360 100 340 170 C310 180 320 280 340 330 C310 320 280 340 250 330 C220 340 190 320 160 330 C180 280 190 180 160 170 Z;
+                               M160 170 C145 105 240 83 250 80 C260 83 355 105 340 170 C315 185 320 275 338 325 C310 322 280 338 250 330 C220 338 190 322 162 325 C180 275 185 185 160 170 Z;
+                               M160 170 C140 100 240 80 250 80 C260 80 360 100 340 170 C310 180 320 280 340 330 C310 320 280 340 250 330 C220 340 190 320 160 330 C180 280 190 180 160 170 Z" 
+                       dur="6s" repeatCount="indefinite" />
+            </path>
+            
+            <!-- Torso / Dress -->
+            <path d="M190 330 C190 300 210 260 250 260 C290 260 310 300 310 330 L340 400 H160 L190 330 Z" fill="#E63946"/>
+            
+            <!-- Neck & Face -->
+            <rect x="235" y="210" width="30" height="60" rx="10" fill="url(#gradient-woman-face)" />
+            <circle cx="250" cy="180" r="45" fill="url(#gradient-woman-face)" />
+            
+            <!-- Eyes & Smile -->
+            <ellipse cx="235" cy="175" rx="4" ry="6" fill="#2B1B17"/>
+            <ellipse cx="265" cy="175" rx="4" ry="6" fill="#2B1B17"/>
+            <path d="M240 195 Q250 205 260 195" stroke="#2B1B17" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+            <!-- Front hair overlay -->
+            <path d="M205 180 C210 140 290 140 295 180 C290 160 210 160 205 180 Z" fill="#2B1B17"/>
+
+            <!-- Glowing safety shield of care held by the woman (CSS Animated) -->
+            <g id="illustration-shield">
+              <path d="M250 280 L290 300 C290 340 270 370 250 390 C230 370 210 340 210 300 L250 280 Z" fill="url(#gradient-shield-glow)" opacity="0.9">
+                <animate attributeName="opacity" values="0.75;0.95;0.75" dur="2s" repeatCount="indefinite" />
+              </path>
+              <!-- Glowing heart on the shield -->
+              <path d="M250 315 C250 315 258 307 263 312 C268 317 250 335 250 335 C250 335 232 317 237 312 C242 307 250 315 250 315 Z" fill="#FFF2F6" />
+            </g>
+            
+            <!-- Umbrella Canopy (drawn on top of the girl and stick so it covers them) -->
+            <path d="M50 130 C50 10 450 10 450 130 C380 100 320 100 250 120 C180 100 120 100 50 130 Z" fill="url(#gradient-umbrella)">
+              <animate attributeName="d" 
+                       values="M50 130 C50 10 450 10 450 130 C380 100 320 100 250 120 C180 100 120 100 50 130 Z;
+                               M50 135 C50 15 450 15 450 135 C380 105 320 105 250 125 C180 105 120 105 50 135 Z;
+                               M50 130 C50 10 450 10 450 130 C380 100 320 100 250 120 C180 100 120 100 50 130 Z" 
+                       dur="3s" repeatCount="indefinite" />
+            </path>
+          </svg>
+          
+          <div class="floating-badge badge-1">
+            <i class="fa-solid fa-heart-pulse"></i>
+            <span>Active Safety</span>
+          </div>
+          <div class="floating-badge badge-2">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>GPS Tracking</span>
+          </div>
+          <div class="floating-badge badge-3">
+            <i class="fa-solid fa-microphone"></i>
+            <span>Voice Activated</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Core Features Grid (Redesigned with explicit requested buttons) -->
+    <div class="features-grid-section" id="features-section">
+      <h2 class="landing-section-title">SafeHer <span>AI Support & Safety Schemes</span></h2>
+      <div class="features-grid">
+        
+        <!-- Feature 1: Career Support -->
+        <div class="glass-panel feature-card">
+          <div class="feature-icon-box"><i class="fa-solid fa-graduation-cap"></i></div>
+          <h3>Career Support</h3>
+          <p>Gain access to structural economic growth opportunities. Explore Indian government schemes and specialized girls scholarships.</p>
+          <button class="btn-primary" style="margin-top: auto; padding: 0.7rem 1.4rem; font-size: 0.9rem;" onclick="openSchemesModal()">
+            <i class="fa-solid fa-book-open-reader"></i> Indian Schemes & Scholarships
+          </button>
+        </div>
+        
+        <!-- Feature 2: Counselling Support -->
+        <div class="glass-panel feature-card">
+          <div class="feature-icon-box"><i class="fa-solid fa-handshake-angle"></i></div>
+          <h3>Mental Health Counselling</h3>
+          <p>Book private sessions with certified psychologists and mental wellness counselors to address stalking anxiety, stress, or guidance.</p>
+          <button class="btn-secondary" style="margin-top: auto; padding: 0.7rem 1.4rem; font-size: 0.9rem;" onclick="openCounsellingModal()">
+            <i class="fa-solid fa-calendar-check"></i> Book an Appointment
+          </button>
+        </div>
+        
+        <!-- Feature 3: Voice Activated Emergency Assistant (Tap to Leave a Message) -->
+        <div class="glass-panel feature-card">
+          <div class="feature-icon-box"><i class="fa-solid fa-ear-listen"></i></div>
+          <h3>Voice Emergency Assistant</h3>
+          <p>Direct vocal support command. Speak <strong>"Help me"</strong> to automatically trigger panic actions, or tap below to record a distress voice note.</p>
+          <button class="btn-primary" style="margin-top: auto; padding: 0.7rem 1.4rem; font-size: 0.9rem; background: linear-gradient(135deg, var(--accent-pink), var(--primary-purple));" onclick="startVoiceRecorderSim()">
+            <i class="fa-solid fa-microphone-lines"></i> Tap to Leave a Message
+          </button>
+        </div>
+        
+        <!-- Feature 4: Smart Wearable Integration (Wearable buttons only) -->
+        <div class="glass-panel feature-card">
+          <div class="feature-icon-box"><i class="fa-solid fa-clock"></i></div>
+          <h3>Smart Wearable Integration</h3>
+          <p>Establish direct wireless pairing links with your fitness accessories. Sync triggers automatically on wearable clicks.</p>
+          <div style="margin-top: auto; display: flex; flex-direction: column; gap: 0.2rem; width: 100%;">
+            <button class="btn-wearable-pair" onclick="pairWearableDevice('Smartwatch')">
+              <i class="fa-solid fa-mobile-screen"></i> Connect Smart Watch
+            </button>
+            <button class="btn-wearable-pair" onclick="pairWearableDevice('Fitness Band')">
+              <i class="fa-solid fa-heart-pulse"></i> Connect Fitness Bands
+            </button>
+          </div>
+        </div>
+        
+        <!-- Feature 5: Crowd Shield Feature (Hold to Ask for Help) -->
+        <div class="glass-panel feature-card">
+          <div class="feature-icon-box"><i class="fa-solid fa-people-group"></i></div>
+          <h3>Crowd Shield Feature</h3>
+          <p>Creates a community-based rapid response network. Tap and hold the panic button below to instantly alert nearby verified volunteers.</p>
+          <button class="btn-ask-help-crowd" id="btn-ask-help-crowd" style="margin-top: auto;">
+            <i class="fa-solid fa-bullhorn"></i> ASK FOR HELP
+          </button>
+        </div>
+        
+      </div>
+    </div>
+
+    <!-- Real-World Stats Banner -->
+    <div class="stats-banner">
+      <div class="glass-panel stats-grid">
+        <div class="stat-item">
+          <div class="stat-number">2.4M+</div>
+          <div class="stat-label">Indian Women Safeguarded</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">12.5k</div>
+          <div class="stat-label">Emergency Alerts Answered</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">98%</div>
+          <div class="stat-label">Safe Route Precision</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">45+</div>
+          <div class="stat-label">NGO & Govt Alliances</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripted Reviews: Indianized Testimonials Section -->
+    <div class="testimonials-section" id="testimonials-section">
+      <h2 class="landing-section-title">Voice of Impact: <span>Indian Empowerment Stories</span></h2>
+      
+      <div class="testimonials-carousel-wrapper">
+        <!-- Arrow Navigation Buttons -->
+        <button class="carousel-nav-btn carousel-btn-prev" onclick="moveTestimonial(-1)" aria-label="Previous Testimonial">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button class="carousel-nav-btn carousel-btn-next" onclick="moveTestimonial(1)" aria-label="Next Testimonial">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+        
+        <!-- Testimonial Cards Carousel -->
+        <div class="testimonials-slider" id="testimonial-slider-track">
+          
+          <!-- Slide 1: Priyanka Sharma -->
+          <div class="testimonial-slide">
+            <div class="testimonial-card">
+              <div class="testimonial-quote-icon">“</div>
+              <p class="testimonial-text">
+                "Walking back from the metro at 11 PM used to be terrifying. SafeHer's smart routes guide me through well-lit streets, and the active community check-ins mean someone always has my back."
+              </p>
+              <div class="testimonial-user">
+                <svg class="testimonial-avatar" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="50" cy="50" r="46" fill="#FF5E9C" fill-opacity="0.2"/>
+                  <circle cx="50" cy="40" r="18" fill="#FF5E9C"/>
+                  <path d="M15 78C15 63 30 55 50 55C70 55 85 63 85 78V82H15V78Z" fill="#FF5E9C"/>
+                </svg>
+                <div class="testimonial-details">
+                  <div class="testimonial-name-group">
+                    <span class="testimonial-name">Priyanka Sharma</span>
+                    <span class="testimonial-expression">Graces / Relieved</span>
+                  </div>
+                  <span class="testimonial-meta">
+                    Software Engineer | Home State: <span class="testimonial-state">Maharashtra, India</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Slide 2: Kavita Rao -->
+          <div class="testimonial-slide">
+            <div class="testimonial-card">
+              <div class="testimonial-quote-icon">“</div>
+              <p class="testimonial-text">
+                "Working night shifts means odd commutes. The Voice-Activated Emergency Assistant makes me feel secure. I literally just say 'Help me' and my family gets my live location instantly."
+              </p>
+              <div class="testimonial-user">
+                <svg class="testimonial-avatar" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="50" cy="50" r="46" fill="#6C63FF" fill-opacity="0.2"/>
+                  <circle cx="50" cy="40" r="18" fill="#6C63FF"/>
+                  <path d="M15 78C15 63 30 55 50 55C70 55 85 63 85 78V82H15V78Z" fill="#6C63FF"/>
+                </svg>
+                <div class="testimonial-details">
+                  <div class="testimonial-name-group">
+                    <span class="testimonial-name">Kavita Rao</span>
+                    <span class="testimonial-expression">Empowered</span>
+                  </div>
+                  <span class="testimonial-meta">
+                    Registered Nurse | Home State: <span class="testimonial-state">Hyderabad, Telangana</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Slide 3: Riya Sen -->
+          <div class="testimonial-slide">
+            <div class="testimonial-card">
+              <div class="testimonial-quote-icon">“</div>
+              <p class="testimonial-text">
+                "I travel solo across different cities. The AI Risk Prediction Score tells me exactly which zones are safe at what hours. This isn't just an app; it's my virtual travel guardian!"
+              </p>
+              <div class="testimonial-user">
+                <svg class="testimonial-avatar" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="50" cy="50" r="46" fill="#00C2A8" fill-opacity="0.2"/>
+                  <circle cx="50" cy="40" r="18" fill="#00C2A8"/>
+                  <path d="M15 78C15 63 30 55 50 55C70 55 85 63 85 78V82H15V78Z" fill="#00C2A8"/>
+                </svg>
+                <div class="testimonial-details">
+                  <div class="testimonial-name-group">
+                    <span class="testimonial-name">Riya Sen</span>
+                    <span class="testimonial-expression">Confident</span>
+                  </div>
+                  <span class="testimonial-meta">
+                    Solo Travel Blogger | Home State: <span class="testimonial-state">Manali, Himachal Pradesh</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Slide 4: Aditi Verma -->
+          <div class="testimonial-slide">
+            <div class="testimonial-card">
+              <div class="testimonial-quote-icon">“</div>
+              <p class="testimonial-text">
+                "We use the anonymous incident reporting to map safety concerns in our local district. It empowers vulnerable women to speak up and alerts the police to take structural action."
+              </p>
+              <div class="testimonial-user">
+                <svg class="testimonial-avatar" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="50" cy="50" r="46" fill="#FF5E9C" fill-opacity="0.2"/>
+                  <circle cx="50" cy="40" r="18" fill="#FF5E9C"/>
+                  <path d="M15 78C15 63 30 55 50 55C70 55 85 63 85 78V82H15V78Z" fill="#FF5E9C"/>
+                </svg>
+                <div class="testimonial-details">
+                  <div class="testimonial-name-group">
+                    <span class="testimonial-name">Aditi Verma</span>
+                    <span class="testimonial-expression">Inspired</span>
+                  </div>
+                  <span class="testimonial-meta">
+                    Social Worker | Home State: <span class="testimonial-state">Patna, Bihar</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+        
+        <!-- Navigation Dots -->
+        <div class="carousel-dots" id="carousel-dots-container">
+          <div class="carousel-dot active" onclick="setTestimonial(0)"></div>
+          <div class="carousel-dot" onclick="setTestimonial(1)"></div>
+          <div class="carousel-dot" onclick="setTestimonial(2)"></div>
+          <div class="carousel-dot" onclick="setTestimonial(3)"></div>
+        </div>
+        
+        <!-- Write a Review Button -->
+        <div class="review-action-container" style="text-align: center; margin-top: 2rem;">
+          <button class="btn-primary" onclick="openReviewModal()">
+            <i class="fa-solid fa-star" style="color: var(--warning-yellow);"></i> Write a Review
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Bottom Purple Wrapper -->
+    <div class="bottom-purple-wrapper">
+      <!-- Main Initiative Section -->
+      <div class="main-initiative-section">
+        <p class="initiative-small-text">Our Main Initiative is to</p>
+        <h2 class="initiative-large-text">
+          <span>"Turning Safety into Empowerment"</span>
+        </h2>
+      </div>
+
+      <!-- Footer -->
+      <footer class="landing-footer-new">
+        <div class="footer-top">
+          <!-- Left side -->
+          <div class="footer-brand">
+            <div class="footer-logo">
+              <div class="logo-icon">
+                <svg viewBox="0 0 100 100" style="width: 24px; height: 24px;">
+                  <path d="M55,10 C40,10 30,20 30,35 C30,42 35,48 40,52 C35,60 25,65 15,75 C10,80 10,95 10,95 L90,95 C90,95 90,80 85,75 C75,65 65,60 60,52 C65,48 70,42 70,35 C70,20 60,10 55,10 Z" fill="#000"/>
+                  <circle cx="50" cy="35" r="15" fill="#000"/>
+                </svg>
+              </div>
+              <span class="logo-text">SafeHer</span>
+            </div>
+            <p class="footer-bold-slogan">Your Safety, Your Voice, Your Power</p>
+            <p class="footer-desc">
+              AI-powered safety assistance, emergency SOS support, safe route planning, and community-driven social impact for women across India.
+            </p>
+          </div>
+          
+          <!-- Right side -->
+          <div class="footer-links">
+            <h4 class="footer-link-title">Services</h4>
+            <ul class="footer-nav">
+              <li><a href="#" onclick="switchView('dashboard', 'contacts')">Emergency Contacts</a></li>
+              <li><a href="#" onclick="switchView('dashboard', 'chat')">Talk with Siri</a></li>
+              <li><a href="#" onclick="switchView('dashboard', 'report')">Report Incidents</a></li>
+              <li><a href="#" class="sos-pill-btn" onclick="switchView('dashboard', 'sos')">SOS Panic Center</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-line"></div>
+
+        <div class="footer-bottom">
+          <div class="footer-copyright">&copy; 2026 SafeHer ALL RIGHTS RESERVED.</div>
+          <div class="footer-dev">Designed and Developed By Viknesh ❤️</div>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- VIEW 2: INTERACTIVE DASHBOARD -->
+  <section class="view-section" id="dashboard-view">
+    <div class="dashboard-container">
+      
+      <!-- Sidebar Panel Navigation -->
+      <aside class="dashboard-sidebar">
+        <a href="#" class="sidebar-logo" onclick="switchView('landing')">
+          <div class="logo-icon">
+            <svg viewBox="0 0 100 100" style="width: 24px; height: 24px;">
+              <path d="M55,10 C40,10 30,20 30,35 C30,42 35,48 40,52 C35,60 25,65 15,75 C10,80 10,95 10,95 L90,95 C90,95 90,80 85,75 C75,65 65,60 60,52 C65,48 70,42 70,35 C70,20 60,10 55,10 Z" fill="#000"/>
+              <circle cx="50" cy="35" r="15" fill="#000"/>
+            </svg>
+          </div>
+          <span class="logo" style="font-size: 1.5rem; font-weight: 800;">SafeHer</span>
+        </a>
+        
+        <ul class="sidebar-menu">
+          <li>
+            <a href="#" class="sidebar-link active-sos" id="sidebar-tab-sos" onclick="switchDashboardTab('sos')">
+              <i class="fa-solid fa-circle-exclamation"></i> <span>SOS Panic Center</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="sidebar-link" id="sidebar-tab-chat" onclick="switchDashboardTab('chat')">
+              <i class="fa-solid fa-microphone"></i> <span>Talk with Siri</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="sidebar-link" id="sidebar-tab-map" onclick="switchDashboardTab('map')">
+              <i class="fa-solid fa-map-location-dot"></i> <span>Smart Route Map</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="sidebar-link" id="sidebar-tab-report" onclick="switchDashboardTab('report')">
+              <i class="fa-solid fa-triangle-exclamation"></i> <span>Report Incident</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="sidebar-link" id="sidebar-tab-comm" onclick="switchDashboardTab('comm')">
+              <i class="fa-solid fa-users"></i> <span>Safety Circle</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="sidebar-link" id="sidebar-tab-check" onclick="switchDashboardTab('check')">
+              <i class="fa-solid fa-user-clock"></i> <span>Safe Check-In</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="sidebar-link" id="sidebar-tab-contacts" onclick="switchDashboardTab('contacts')">
+              <i class="fa-solid fa-address-book"></i> <span>Emergency Contacts</span>
+            </a>
+          </li>
+        </ul>
+        
+        <!-- Status Widget Footer -->
+        <div class="sidebar-footer">
+          <div class="user-status-card">
+            <div class="status-dot"></div>
+            <span class="status-text">SafeHer Shield: Active</span>
+          </div>
+          <div class="user-status-card" style="background: rgba(108, 99, 255, 0.05); border-color: rgba(108, 99, 255, 0.2);">
+            <i class="fa-solid fa-shield-halved" style="color: var(--primary-purple)"></i>
+            <span class="status-text" style="color: var(--primary-purple)">Safety Score: <strong id="sidebar-hud-score">98</strong></span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Dashboard Main Display Panels -->
+      <main class="dashboard-main">
+        
+        <!-- PANEL 1: ONE-TAP SOS panic button -->
+        <div class="db-panel active" id="db-panel-sos">
+          <div class="db-header">
+            <div class="db-header-left">
+              <!-- Highly visible Previous Page/Back to Home navigation button -->
+              <a href="#" class="btn-back-nav" onclick="switchView('landing')" style="margin-bottom: 0.8rem;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+              </a>
+              <h1>SOS Emergency Center</h1>
+              <p>Indian action corridor. Immediate warning dispatch coordinates.</p>
+            </div>
+            <div class="glass-panel" style="padding: 0.5rem 1rem; border-color: var(--danger-glow); color: var(--danger-red); font-weight: 700;">
+              <i class="fa-solid fa-triangle-exclamation"></i> National Rescue Desk
+            </div>
+          </div>
+          
+          <div class="sos-panel-grid">
+            <div class="glass-panel sos-button-section">
+              <div class="sos-outer-pulse">
+                <div class="sos-inner-pulse">
+                  <button class="sos-panic-btn" id="panic-sos-button">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>SOS</span>
+                  </button>
+                </div>
+              </div>
+              <h3 style="font-weight: 800; text-align: center;">Press and hold for 1.0 second</h3>
+              <p style="color: var(--text-secondary); font-size: 0.85rem; text-align: center; max-width: 320px;">
+                Triggers full strobe-flashlight, vocal sirens, coordinates routing, and immediate automated messages.
+              </p>
+            </div>
+            
+            <div class="glass-panel sos-tools-card">
+              <h3 style="font-weight: 800; border-bottom: 1px solid var(--border-color); padding-bottom: 0.8rem; color: var(--text-primary);">Emergency Options</h3>
+              
+              <div class="sos-tool-row">
+                <div class="sos-tool-info">
+                  <div class="sos-tool-icon"><i class="fa-solid fa-volume-high"></i></div>
+                  <div class="sos-tool-meta">
+                    <h4>Voice Activated SOS</h4>
+                    <p>Trigger alerts by vocalizing "Help me"</p>
+                  </div>
+                </div>
+                <label class="switch-control">
+                  <input type="checkbox" id="check-voice-trigger">
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div class="sos-tool-row">
+                <div class="sos-tool-info">
+                  <div class="sos-tool-icon"><i class="fa-solid fa-bullhorn"></i></div>
+                  <div class="sos-tool-meta">
+                    <h4>Emergency Siren Sound</h4>
+                    <p>Vocalize loud horn alerts on SOS</p>
+                  </div>
+                </div>
+                <label class="switch-control">
+                  <input type="checkbox" id="check-siren-trigger" checked>
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <!-- Relabelled to "Flashlight Effect" -->
+              <div class="sos-tool-row">
+                <div class="sos-tool-info">
+                  <div class="sos-tool-icon"><i class="fa-solid fa-bolt"></i></div>
+                  <div class="sos-tool-meta">
+                    <h4>Flashlight Effect</h4>
+                    <p>Trigger visual screen flash strobe</p>
+                  </div>
+                </div>
+                <label class="switch-control">
+                  <input type="checkbox" id="check-strobe-trigger" checked>
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <!-- Relabelled to "Update GPS Location" with landmark name -->
+              <div class="sos-tool-row">
+                <div class="sos-tool-info">
+                  <div class="sos-tool-icon"><i class="fa-solid fa-map-pin"></i></div>
+                  <div class="sos-tool-meta">
+                    <h4>Update GPS Location</h4>
+                    <p id="sos-coord-val">Gateway of India (120m away)</p>
+                  </div>
+                </div>
+                <button class="btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: 8px;" onclick="refreshGPSLocation()">
+                  <i class="fa-solid fa-rotate"></i> Update
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Animated women vector designs in blank spaces -->
+          <svg class="blank-space-graphic" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="40" stroke="var(--accent-pink)" stroke-width="2" fill="none" stroke-dasharray="4 4" />
+            <path d="M50 20 C60 40 80 50 50 80 C20 50 40 40 50 20 Z" fill="var(--accent-pink)" opacity="0.4" />
+            <circle cx="50" cy="45" r="8" fill="var(--primary-purple)" />
+          </svg>
+        </div>
+
+        <!-- PANEL 2: TALK WITH SIRI -->
+        <div class="db-panel" id="db-panel-chat">
+          <div class="db-header">
+            <div class="db-header-left">
+              <a href="#" class="btn-back-nav" onclick="switchView('landing')" style="margin-bottom: 0.8rem;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+              </a>
+              <h1>Talk with Siri</h1>
+              <p>Equipped with India Distress & Emotion Sentiments Engine.</p>
+            </div>
+          </div>
+          
+          <div class="glass-panel chat-container-card">
+            <div class="chat-header-bar">
+              <div class="ai-avatar"><i class="fa-solid fa-microphone"></i></div>
+              <div class="chat-header-info">
+                <h3>SafeHer Voice Siri</h3>
+                <p><i class="fa-solid fa-circle"></i> Emotion Sentiments Monitor Enabled</p>
+              </div>
+            </div>
+            
+            <div class="chat-messages" id="chat-messages-box">
+              <div class="chat-bubble ai">
+                Namaste! I am Siri, your SafeHer Safety Voice Assistant. How can I help you?
+                If you feel unsafe or are travelling through a risky corridor, type how you feel. I am trained to check for distress, play sirens, and alert contacts immediately.
+              </div>
+            </div>
+            
+            <div class="chat-input-bar">
+              <button class="chat-mic-btn" id="chat-voice-listen-btn" title="Speak command">
+                <i class="fa-solid fa-microphone"></i>
+              </button>
+              <input type="text" class="chat-input-field" id="chat-input-field" placeholder="Describe your situation... (e.g. 'I feel unsafe, someone is following me')">
+              <button class="chat-send-btn" id="chat-send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+          </div>
+          
+          <svg class="blank-space-graphic" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="45" fill="none" stroke="var(--primary-purple)" stroke-width="1.5" stroke-dasharray="10 5"/>
+            <path d="M30 50 Q50 20 70 50 T110 50" fill="none" stroke="var(--accent-pink)" stroke-width="3" />
+            <circle cx="50" cy="50" r="10" fill="var(--teal-safety)" opacity="0.3"/>
+          </svg>
+        </div>
+
+        <!-- PANEL 3: SMART NAVIGATION & CITY MAP -->
+        <div class="db-panel" id="db-panel-map">
+          <div class="db-header">
+            <div class="db-header-left">
+              <a href="#" class="btn-back-nav" onclick="switchView('landing')" style="margin-bottom: 0.8rem;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+              </a>
+              <h1>Smart Route Navigation Map</h1>
+              <p>Integrated with crime hotspots and streetlight networks.</p>
+            </div>
+          </div>
+          
+          <div class="map-view-grid">
+            <div class="glass-panel map-container-card">
+              
+              <!-- Custom beautiful vector dashboard representing map layouts -->
+              <svg class="map-svg-element" id="interactive-map-svg" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="grid-pattern" width="30" height="30" patternUnits="userSpaceOnUse">
+                    <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(108, 99, 255, 0.08)" stroke-width="1"/>
+                  </pattern>
+                  <radialGradient id="crime-hotspot-1" cx="40%" cy="50%" r="90" fx="40%" fy="50%">
+                    <stop offset="0%" stop-color="#FF3B30" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#FF3B30" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="crime-hotspot-2" cx="70%" cy="30%" r="70" fx="70%" fy="30%">
+                    <stop offset="0%" stop-color="#FF3B30" stop-opacity="0.4"/>
+                    <stop offset="100%" stop-color="#FF3B30" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="600" height="400" fill="url(#grid-pattern)"/>
+                
+                <!-- Map Background Zones -->
+                <rect x="50" y="50" width="150" height="120" rx="10" fill="rgba(108, 99, 255, 0.05)" stroke="rgba(108, 99, 255, 0.1)"/>
+                <text x="70" y="80" fill="var(--text-muted)" font-size="10" font-weight="700">Commercial Hub</text>
+                
+                <rect x="380" y="200" width="170" height="150" rx="10" fill="rgba(0, 194, 168, 0.05)" stroke="rgba(0, 194, 168, 0.1)"/>
+                <text x="400" y="230" fill="var(--text-muted)" font-size="10" font-weight="700">Gateway Park</text>
+
+                <!-- Crime Heatmap Circles -->
+                <circle id="map-heatmap-c1" cx="220" cy="180" r="100" fill="url(#crime-hotspot-1)" style="display: none;"/>
+                <circle id="map-heatmap-c2" cx="440" cy="120" r="80" fill="url(#crime-hotspot-2)" style="display: none;"/>
+
+                <!-- Street Grid (Lines) -->
+                <path d="M 50 150 L 550 150" stroke="rgba(108, 99, 255, 0.2)" stroke-width="12" stroke-linecap="round"/>
+                <path d="M 50 300 L 550 300" stroke="rgba(108, 99, 255, 0.2)" stroke-width="12" stroke-linecap="round"/>
+                <path d="M 180 50 L 180 350" stroke="rgba(108, 99, 255, 0.2)" stroke-width="12" stroke-linecap="round"/>
+                <path d="M 380 50 L 380 350" stroke="rgba(108, 99, 255, 0.2)" stroke-width="12" stroke-linecap="round"/>
+
+                <!-- Overlay paths -->
+                <path id="route-path-fastest" d="M 80 150 L 180 150 L 180 300 L 380 300 L 500 300" stroke="#FF9F0A" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: none; filter: drop-shadow(0 0 5px #FF9F0A);"/>
+                <path id="route-path-recommended" d="M 80 150 L 180 150 L 380 150 L 380 300 L 500 300" stroke="#6C63FF" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: none; filter: drop-shadow(0 0 5px var(--primary-purple-glow));"/>
+                <path id="route-path-safest" d="M 80 150 L 80 300 L 180 300 L 380 300 L 380 300 L 500 300" stroke="#00C2A8" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: none; filter: drop-shadow(0 0 5px var(--teal-glow));"/>
+
+                <!-- Police Stations -->
+                <g transform="translate(180, 200)" id="map-pin-police" class="map-interactive-pin">
+                  <circle r="12" fill="rgba(108, 99, 255, 0.2)"/>
+                  <circle r="6" fill="var(--primary-purple)"/>
+                  <title>Colaba Police Patrol Post</title>
+                </g>
+
+                <!-- Hospitals -->
+                <g transform="translate(380, 100)" id="map-pin-hospital" class="map-interactive-pin">
+                  <circle r="12" fill="rgba(0, 194, 168, 0.2)"/>
+                  <circle r="6" fill="var(--teal-safety)"/>
+                  <title>Mumbai Emergency General Hospital</title>
+                </g>
+
+                <!-- User Reported Incidents -->
+                <g transform="translate(240, 160)" id="map-pin-incident" style="display: none;">
+                  <circle r="12" fill="rgba(255, 59, 48, 0.2)"/>
+                  <polygon points="0,-8 7,5 -7,5" fill="var(--danger-red)"/>
+                  <title>Incident reported near crossroads</title>
+                </g>
+
+                <!-- GPS Tracker Node -->
+                <g id="map-gps-user-node" transform="translate(80, 150)">
+                  <circle r="16" fill="rgba(255, 94, 156, 0.3)" class="animate-pulse">
+                    <animate attributeName="r" values="8;18;8" dur="2s" repeatCount="indefinite"/>
+                  </circle>
+                  <circle r="6" fill="var(--accent-pink)"/>
+                  <rect x="-35" y="-30" width="70" height="18" rx="9" fill="var(--surface-color)" stroke="var(--accent-pink)" stroke-width="1.5" />
+                  <text x="0" y="-18" text-anchor="middle" fill="var(--accent-pink)" font-size="10" font-weight="bold">You are here</text>
+                </g>
+
+                <!-- Destination Node -->
+                <g id="map-destination-node" transform="translate(500, 300)">
+                  <circle r="12" fill="rgba(108, 99, 255, 0.2)"/>
+                  <circle r="6" fill="var(--primary-purple)"/>
+                  <rect x="-35" y="-30" width="70" height="18" rx="9" fill="var(--surface-color)" stroke="var(--primary-purple)" stroke-width="1.5" />
+                  <text x="0" y="-18" text-anchor="middle" fill="var(--primary-purple)" font-size="10" font-weight="bold">Your Home</text>
+                </g>
+              </svg>
+              
+              <!-- Floating Filter Controls -->
+              <div class="map-floating-overlay">
+                <div class="glass-panel map-btn-group">
+                  <button class="map-overlay-btn" id="btn-toggle-heatmap" onclick="toggleMapHeatmap()">
+                    <i class="fa-solid fa-fire"></i> Heatmap
+                  </button>
+                  <button class="map-overlay-btn" id="btn-toggle-lighting" onclick="toggleMapLighting()">
+                    <i class="fa-solid fa-lightbulb"></i> Streetlights
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Map Legends -->
+              <div class="glass-panel map-legend-card">
+                <div class="legend-row">
+                  <div class="legend-color" style="background-color: var(--teal-safety);"></div>
+                  <span>High Security Patrol (Green)</span>
+                </div>
+                <div class="legend-row">
+                  <div class="legend-color" style="background-color: var(--warning-yellow);"></div>
+                  <span>Moderate Risks Zone (Yellow)</span>
+                </div>
+                <div class="legend-row">
+                  <div class="legend-color" style="background-color: var(--danger-red);"></div>
+                  <span>High Risk Alerts (Red Heatmap)</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Route Navigation & Risk Scores panel -->
+            <div class="glass-panel nav-settings-card">
+              <h3 style="font-weight: 800; border-bottom: 1px solid var(--border-color); padding-bottom: 0.6rem; color: var(--text-primary);">Navigation Planning</h3>
+              
+              <div class="route-selection-box">
+                
+                <!-- Route Option 1 -->
+                <div class="route-option-card" id="route-card-safest" onclick="selectActiveRoute('safest')">
+                  <div class="route-option-left">
+                    <div class="route-dot" style="background-color: var(--teal-safety);"></div>
+                    <div class="route-meta">
+                      <h4>Safest Path</h4>
+                      <p>Via Colaba Security Patrols</p>
+                    </div>
+                  </div>
+                  <div class="route-safety-badge" style="background: rgba(6, 214, 160, 0.15); color: var(--teal-safety);">98% Safe</div>
+                </div>
+
+                <!-- Route Option 2 -->
+                <div class="route-option-card" id="route-card-recommended" onclick="selectActiveRoute('recommended')">
+                  <div class="route-option-left">
+                    <div class="route-dot" style="background-color: var(--primary-purple);"></div>
+                    <div class="route-meta">
+                      <h4>Recommended</h4>
+                      <p>Via well-lit pedestrian road</p>
+                    </div>
+                  </div>
+                  <div class="route-safety-badge" style="background: rgba(230, 57, 70, 0.15); color: var(--primary-purple);">88% Safe</div>
+                </div>
+
+                <!-- Route Option 3 -->
+                <div class="route-option-card" id="route-card-fastest" onclick="selectActiveRoute('fastest')">
+                  <div class="route-option-left">
+                    <div class="route-dot" style="background-color: var(--warning-yellow);"></div>
+                    <div class="route-meta">
+                      <h4>Fastest Route</h4>
+                      <p>Short alleys (Poor lighting)</p>
+                    </div>
+                  </div>
+                  <div class="route-safety-badge" style="background: rgba(217, 4, 41, 0.15); color: var(--danger-red);">62% Risk</div>
+                </div>
+
+              </div>
+              
+              <!-- AI Risk Score Hud -->
+              <div class="glass-panel risk-prediction-hud" style="background: rgba(230, 57, 70, 0.03); border-radius: 12px; margin-top: auto;">
+                <h4 style="font-weight: 850;">Temporal Risk Prediction</h4>
+                <div class="risk-hud-row-1">
+                  <div class="risk-hud-stat">
+                    <h5>Score</h5>
+                    <p id="hud-val-score" style="color: var(--teal-safety);">98</p>
+                  </div>
+                  <div class="risk-hud-stat">
+                    <h5>Crowd</h5>
+                    <p id="hud-val-crowd">High</p>
+                  </div>
+                  <div class="risk-hud-stat">
+                    <h5>Alerts</h5>
+                    <p id="hud-val-alerts" style="color: var(--teal-safety);">0 Active</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <svg class="blank-space-graphic" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="30" fill="none" stroke="var(--teal-safety)" stroke-width="2" />
+            <polygon points="50,25 70,60 30,60" fill="var(--teal-safety)" opacity="0.3" />
+          </svg>
+        </div>
+
+        <!-- PANEL 4: REPORT INCIDENT -->
+        <div class="db-panel" id="db-panel-report">
+          <div class="db-header">
+            <div class="db-header-left">
+              <a href="#" class="btn-back-nav" onclick="switchView('landing')" style="margin-bottom: 0.8rem;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+              </a>
+              <h1>Report Safety Incident</h1>
+              <p>Securely submit and log safety hazards, stalking, and physical harassment in your zone.</p>
+            </div>
+          </div>
+          
+          <div class="report-form-grid">
+            <div class="glass-panel report-card">
+              <form id="incident-report-form" onsubmit="submitIncidentReport(event)">
+                <div class="report-row-2">
+                  <div class="report-form-group">
+                    <label for="incident-category">Incident Classification</label>
+                    <select id="incident-category" class="report-input">
+                      <option value="Stalking / Following">Stalking & Following</option>
+                      <option value="Physical Harassment">Harassment (Physical / Verbal)</option>
+                      <option value="Unsafe Environment">Unsafe Location (Poor Lights)</option>
+                      <option value="Suspicious Activity">Suspicious Gathering</option>
+                    </select>
+                  </div>
+                  <div class="report-form-group">
+                    <label for="incident-location">Incident Location / Road</label>
+                    <input type="text" id="incident-location" class="report-input" value="Linking Road Crossroads, Mumbai" required>
+                  </div>
+                </div>
+                
+                <div class="report-form-group">
+                  <label for="incident-details">Incident Narrative & Details</label>
+                  <textarea id="incident-details" class="report-input" rows="4" placeholder="Detail the situation clearly. Do not supply names or specific self-identifiers to preserve privacy..." required></textarea>
+                </div>
+                
+                <div class="report-row-2">
+                  <div class="report-upload-box" id="drag-drop-upload-box">
+                    <input type="file" id="incident-file-mock" style="display: none;" onchange="handleMockFileChange(event)">
+                    <div class="report-upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                    <h4 style="font-size: 0.9rem; font-weight: 800;">Upload Evidence Photo/Video</h4>
+                    <p id="mock-upload-lbl">Drag files here or click to browse</p>
+                  </div>
+                  
+                  <div class="report-form-group" style="justify-content: center;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem 0;">
+                      <div>
+                        <h4 style="font-size: 0.95rem; font-weight: 800;">Submit Anonymously</h4>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary);">Your IP and name will be fully hidden</p>
+                      </div>
+                      <label class="switch-control">
+                        <input type="checkbox" id="check-anon-submit" checked>
+                        <span class="switch-slider"></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 1.5rem;">
+                  <i class="fa-solid fa-paper-plane"></i> Dispatch Anonymous Report
+                </button>
+              </form>
+            </div>
+            
+            <div class="recent-reports-panel">
+              <h3 style="font-weight: 800;">Recent Indian Alert Feed</h3>
+              
+              <div class="glass-panel recent-report-card">
+                <div class="recent-report-header">
+                  <span class="report-tag" style="background: rgba(255, 59, 48, 0.15); color: var(--danger-red);">Stalking</span>
+                  <span style="color: var(--text-muted);">2 hours ago</span>
+                </div>
+                <p class="report-desc">"A group of suspicious males gathering near Metro exit 4. Steer clear or walk in crowds."</p>
+                <span style="font-size: 0.8rem; color: var(--primary-purple); font-weight: 800;"><i class="fa-solid fa-location-dot"></i> Central Metro Road, Block B</span>
+              </div>
+
+              <div class="glass-panel recent-report-card" style="border-left-color: var(--warning-yellow);">
+                <div class="recent-report-header">
+                  <span class="report-tag" style="background: rgba(255, 183, 3, 0.15); color: var(--warning-yellow);">Unsafe Spot</span>
+                  <span style="color: var(--text-muted);">6 hours ago</span>
+                </div>
+                <p class="report-desc">"Street lights fully broken for a 200m stretch on Linking Lane."</p>
+                <span style="font-size: 0.8rem; color: var(--primary-purple); font-weight: 800;"><i class="fa-solid fa-location-dot"></i> Linking Road Lane, Mumbai</span>
+              </div>
+            </div>
+          </div>
+          
+          <svg class="blank-space-graphic" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M30,20 L70,20 L50,80 Z" fill="var(--danger-red)" opacity="0.2" />
+            <circle cx="50" cy="40" r="10" fill="var(--accent-pink)" opacity="0.3" />
+          </svg>
+        </div>
+
+        <!-- PANEL 5: COMMUNITY SAFETY CIRCLE -->
+        <div class="db-panel" id="db-panel-comm">
+          <div class="db-header">
+            <div class="db-header-left">
+              <a href="#" class="btn-back-nav" onclick="switchView('landing')" style="margin-bottom: 0.8rem;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+              </a>
+              <h1>Community Safety Forum</h1>
+              <p>Verified Indian advocates, mutual aid support walks, and city updates.</p>
+            </div>
+          </div>
+          
+          <div class="community-grid">
+            <div class="forum-posts-container">
+              
+              <div class="glass-panel forum-post-card">
+                <div class="post-header">
+                  <div class="post-user">
+                    <svg class="post-avatar" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="50" cy="50" r="46" fill="#FF5E9C" fill-opacity="0.2"/>
+                      <circle cx="50" cy="40" r="18" fill="#FF5E9C"/>
+                      <path d="M15 78C15 63 30 55 50 55C70 55 85 63 85 78V82H15V78Z" fill="#FF5E9C"/>
+                    </svg>
+                    <div class="post-user-info">
+                      <h4>Priya Deshmukh <i class="fa-solid fa-circle-check verified-badge" title="Verified SafeHer Advocate"></i></h4>
+                      <p>Community Moderator | Maharashtra, India</p>
+                    </div>
+                  </div>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">1 hour ago</span>
+                </div>
+                <p class="post-body">
+                  "Awesome news! After multiple anonymous reports submitted via SafeHer concerning the broken street lighting under the Linking Road flyover, Mumbai municipal authorities have officially installed solar street lamps today. Community action works!"
+                </p>
+                <div class="post-actions">
+                  <button class="post-action-btn"><i class="fa-solid fa-heart"></i> 48 Likes</button>
+                  <button class="post-action-btn"><i class="fa-solid fa-comment"></i> 12 Comments</button>
+                </div>
+              </div>
+
+              <div class="glass-panel forum-post-card">
+                <div class="post-header">
+                  <div class="post-user">
+                    <svg class="post-avatar" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="50" cy="50" r="46" fill="#00C2A8" fill-opacity="0.2"/>
+                      <circle cx="50" cy="40" r="18" fill="#00C2A8"/>
+                      <path d="M15 78C15 63 30 55 50 55C70 55 85 63 85 78V82H15V78Z" fill="#00C2A8"/>
+                    </svg>
+                    <div class="post-user-info">
+                      <h4>Meera Nair <i class="fa-solid fa-circle-check verified-badge"></i></h4>
+                      <p>Active Volunteer | Kochi, Kerala</p>
+                    </div>
+                  </div>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">4 hours ago</span>
+                </div>
+                <p class="post-body">
+                  "If anyone needs safe walking escorts near the North Campus college gate tonight after late-night exam prep (9:00 PM - 11:30 PM), please reply here. A few of us verified volunteers are coordinating rapid safety walking chains!"
+                </p>
+                <div class="post-actions">
+                  <button class="post-action-btn"><i class="fa-solid fa-heart"></i> 32 Likes</button>
+                  <button class="post-action-btn"><i class="fa-solid fa-comment"></i> 9 Comments</button>
+                </div>
+              </div>
+
+            </div>
+            
+            <div class="community-groups-section">
+              <div class="glass-panel community-groups-card">
+                <h3 style="font-weight: 800; border-bottom: 1px solid var(--border-color); padding-bottom: 0.6rem; color: var(--text-primary);">Nearby Indian Circles</h3>
+                
+                <div class="group-row">
+                  <div class="group-info">
+                    <h4>Mumbai College Safe Walkers</h4>
+                    <p>84 Active Members</p>
+                  </div>
+                  <button class="btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: 8px;">Join</button>
+                </div>
+
+                <div class="group-row">
+                  <div class="group-info">
+                    <h4>Dharavi Safety Shield Group</h4>
+                    <p>1,240 Active Members</p>
+                  </div>
+                  <button class="btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: 8px;">Join</button>
+                </div>
+
+                <div class="group-row">
+                  <div class="group-info">
+                    <h4>Delhi late Commuters Network</h4>
+                    <p>320 Active Members</p>
+                  </div>
+                  <button class="btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: 8px;">Join</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <svg class="blank-space-graphic" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="50" rx="30" ry="15" fill="none" stroke="var(--primary-purple)" stroke-width="2" />
+            <circle cx="50" cy="50" r="5" fill="var(--accent-pink)" />
+          </svg>
+        </div>
+
+        <!-- PANEL 6: SAFE CHECK-IN SYSTEM -->
+        <div class="db-panel" id="db-panel-check">
+          <div class="db-header">
+            <div class="db-header-left">
+              <a href="#" class="btn-back-nav" onclick="switchView('landing')" style="margin-bottom: 0.8rem;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+              </a>
+              <h1>Safe Check-In Planner</h1>
+              <p>Schedule travel alerts. If check-in countdown expires without keycode PIN reset, trusted contacts are instantly alerted.</p>
+            </div>
+          </div>
+          
+          <div class="checkin-grid">
+            <div class="glass-panel checkin-card">
+              <form id="checkin-planner-form" onsubmit="startCheckinTimer(event)">
+                <div class="report-form-group">
+                  <label for="checkin-destination">Travel Destination Corridor</label>
+                  <input type="text" id="checkin-destination" class="report-input" placeholder="e.g. Commuting home from Colaba Metro Office" required>
+                </div>
+                
+                <div class="report-row-2">
+                  <div class="report-form-group">
+                    <label for="checkin-duration">Timer Limit (Minutes)</label>
+                    <input type="number" id="checkin-duration" class="report-input" min="1" max="180" value="30" required>
+                  </div>
+                  <div class="report-form-group">
+                    <label for="checkin-contact-select">Select Alert Recipient</label>
+                    <select id="checkin-contact-select" class="report-input">
+                      <option value="Family contacts">Family Contacts Group</option>
+                      <option value="Sneha (Best Friend)">Sneha (Best Friend)</option>
+                      <option value="Mumbai Police Desk">Colaba Police Desk</option>
+                    </select>
+                  </div>
+                </div>
+                
+                <div class="report-form-group">
+                  <label for="checkin-passcode">Reset Passcode PIN (Security)</label>
+                  <input type="password" id="checkin-passcode" class="report-input" placeholder="4-Digit PIN to disable timer" maxlength="4" value="1234" required>
+                </div>
+                
+                <button type="submit" class="btn-primary" id="btn-start-checkin" style="width: 100%; justify-content: center; margin-top: 1rem;">
+                  <i class="fa-solid fa-hourglass-start"></i> Activate Travel Check-in Shield
+                </button>
+              </form>
+            </div>
+            
+            <div class="glass-panel checkin-countdown-box">
+              <div class="countdown-timer-circle" id="countdown-circle">
+                <span id="countdown-timer-text">00:00</span>
+              </div>
+              <h3 id="countdown-status-title" style="font-weight: 800;">No Check-In Active</h3>
+              <p id="countdown-desc" style="color: var(--text-secondary); font-size: 0.85rem; max-width: 320px;">
+                Enter details and activate the tracker above. We will monitor your travel in the background.
+              </p>
+              <button class="btn-danger" id="btn-cancel-checkin" style="display: none; justify-content: center;" onclick="cancelCheckinTimer()">
+                <i class="fa-solid fa-shield-halved"></i> Cancel check-in (Enter PIN)
+              </button>
+            </div>
+          </div>
+          
+          <svg class="blank-space-graphic" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--primary-purple)" stroke-width="1.5" />
+            <line x1="50" y1="50" x2="50" y2="25" stroke="var(--accent-pink)" stroke-width="3" stroke-linecap="round"/>
+            <line x1="50" y1="50" x2="70" y2="50" stroke="var(--teal-safety)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- PANEL 7: EMERGENCY CONTACTS -->
+        <div class="db-panel" id="db-panel-contacts">
+          <div class="db-header">
+            <div class="db-header-left">
+              <a href="#" class="btn-back-nav" onclick="switchView('landing')" style="margin-bottom: 0.8rem;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+              </a>
+              <h1>Emergency Contacts</h1>
+              <p>Register and coordinate secure hotlines, local police desks, and family groups.</p>
+            </div>
+            <button class="btn-primary" style="padding: 0.5rem 1rem; font-size: 0.85rem;" onclick="openAddContactModal()">
+              <i class="fa-solid fa-user-plus"></i> Register Contact
+            </button>
+          </div>
+          
+          <div class="contacts-grid" id="contacts-grid-box">
+            <div class="glass-panel contact-card">
+              <div class="contact-left">
+                <div class="contact-avatar"><i class="fa-solid fa-house-chimney-user"></i></div>
+                <div class="contact-meta">
+                  <h4>Ananya (Sister)</h4>
+                  <p>Family Contact | Primary Alert</p>
+                  <span style="font-size: 0.8rem; color: var(--accent-pink); font-weight: 800;">+91 98765 43210</span>
+                </div>
+              </div>
+              <button class="contact-call-btn" onclick="callContactMock('Ananya')"><i class="fa-solid fa-phone"></i></button>
+            </div>
+
+            <div class="glass-panel contact-card">
+              <div class="contact-left">
+                <div class="contact-avatar"><i class="fa-solid fa-heart"></i></div>
+                <div class="contact-meta">
+                  <h4>Sneha (Best Friend)</h4>
+                  <p>Friend Contact | Back-up</p>
+                  <span style="font-size: 0.8rem; color: var(--accent-pink); font-weight: 800;">+91 88888 77777</span>
+                </div>
+              </div>
+              <button class="contact-call-btn" onclick="callContactMock('Sneha')"><i class="fa-solid fa-phone"></i></button>
+            </div>
+
+            <div class="glass-panel contact-card authority">
+              <div class="contact-left">
+                <div class="contact-avatar"><i class="fa-solid fa-building-shield"></i></div>
+                <div class="contact-meta">
+                  <h4>Women's Helpline (Govt)</h4>
+                  <p>National Security Help Desk</p>
+                  <span style="font-size: 0.8rem; color: var(--teal-safety); font-weight: 800;">Dial 1091</span>
+                </div>
+              </div>
+              <button class="contact-call-btn" onclick="callContactMock('National Women Helpline')"><i class="fa-solid fa-phone"></i></button>
+            </div>
+
+            <div class="glass-panel contact-card authority">
+              <div class="contact-left">
+                <div class="contact-avatar"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="contact-meta">
+                  <h4>Mumbai Police Control</h4>
+                  <p>Emergency Police Services</p>
+                  <span style="font-size: 0.8rem; color: var(--teal-safety); font-weight: 800;">Dial 100 / 112</span>
+                </div>
+              </div>
+              <button class="contact-call-btn" onclick="callContactMock('Local Police Control')"><i class="fa-solid fa-phone"></i></button>
+            </div>
+          </div>
+          
+          <svg class="blank-space-graphic" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="30" width="40" height="40" rx="10" fill="none" stroke="var(--teal-safety)" stroke-width="2" />
+            <circle cx="50" cy="50" r="10" fill="var(--teal-safety)" opacity="0.3"/>
+          </svg>
+        </div>
+
+      </main>
+    </div>
+  </section>
+
+  <!-- POPUP MODALS -->
+  <!-- 1. SOS Alert Modal Triggered -->
+  <div class="glass-panel sos-modal" id="sos-trigger-modal">
+    <div class="sos-modal-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--danger-red);">SOS Alert Activated!</h2>
+    <p style="color: var(--text-secondary); font-size: 0.95rem;">
+      Your emergency location <strong id="modal-val-gps">Gateway of India (120m away)</strong> has been dispatched to your trusted contacts network.
+    </p>
+    <div class="glass-panel" style="padding: 1rem; background: rgba(255, 59, 48, 0.05); border-color: rgba(255, 59, 48, 0.2); text-align: left;">
+      <h4 style="font-weight: 800; margin-bottom: 0.3rem;"><i class="fa-solid fa-message"></i> SMS Sent Preview:</h4>
+      <p style="font-size: 0.85rem; color: var(--text-secondary);" id="sms-body-preview">
+        "URGENT: SafeHer Indian Shield alert from Priya! She feels unsafe near Gateway of India (120m away). Track path: map.safeher.org/track"
+      </p>
+    </div>
+    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+      <button class="btn-secondary" style="flex: 1; border-color: var(--text-muted); color: var(--text-primary);" onclick="dismissSOSAlert()">
+        False Alarm
+      </button>
+      <button class="btn-danger" style="flex: 1;" onclick="dismissSOSAlert(true)">
+        Call Emergency Desk
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Register Contact Modal -->
+  <div class="glass-panel sos-modal" id="add-contact-modal" style="text-align: left; max-width: 420px; animation-duration: 0.2s;">
+    <h3 style="font-weight: 800; margin-bottom: 1rem; color: var(--text-primary);"><i class="fa-solid fa-user-plus"></i> Register Contact</h3>
+    <form onsubmit="saveNewContact(event)">
+      <div class="report-form-group">
+        <label for="new-contact-name">Contact Full Name</label>
+        <input type="text" id="new-contact-name" class="report-input" placeholder="e.g. Papa / Bhai" required>
+      </div>
+      <div class="report-form-group">
+        <label for="new-contact-phone">Phone Number</label>
+        <input type="text" id="new-contact-phone" class="report-input" placeholder="e.g. +91 98989 89898" required>
+      </div>
+      <div class="report-form-group">
+        <label for="new-contact-relation">Relation Category</label>
+        <select id="new-contact-relation" class="report-input">
+          <option value="Family Contact">Family</option>
+          <option value="Friend Contact">Friend</option>
+          <option value="Support Center">Support Center</option>
+        </select>
+      </div>
+      <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+        <button type="button" class="btn-secondary" style="flex: 1; border-color: var(--text-muted); color: var(--text-primary);" onclick="closeAddContactModal()">Cancel</button>
+        <button type="submit" class="btn-primary" style="flex: 1;">Save Contact</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 3. Indian Government Schemes Modal -->
+  <div class="glass-panel sos-modal" id="schemes-detail-modal" style="text-align: left; max-width: 580px;">
+    <h3 style="font-weight: 800; margin-bottom: 0.8rem; color: var(--primary-purple);"><i class="fa-solid fa-shield-cat"></i> Indian Government Support & Schemes</h3>
+    <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1rem;">
+      Here are the primary structural empowerment initiatives and scholarships active for female citizens in India:
+    </p>
+    <div class="schemes-list-container">
+      
+      <div class="scheme-item">
+        <h4>1. Sukanya Samriddhi Yojana (SSY)</h4>
+        <p>A flagship girls' savings campaign offering high tax-free interest rates (8.2%) to fund higher education and financial independence.</p>
+      </div>
+      
+      <div class="scheme-item">
+        <h4>2. Beti Bachao Beti Padhao</h4>
+        <p>National initiative ensuring survival, protection, and complete high-school educational empowerment of girl childs in select Indian districts.</p>
+      </div>
+
+      <div class="scheme-item">
+        <h4>3. Pragati Scholarship Scheme (AICTE)</h4>
+        <p>Financial assistance of ₹50,000 per annum for girls pursuing technical degree/diploma education from recognized colleges.</p>
+      </div>
+
+      <div class="scheme-item">
+        <h4>4. Pradhan Mantri Mahila Shakti Kendra</h4>
+        <p>Empowers rural women through community participation, digital literacy, and job-skill learning programs.</p>
+      </div>
+
+    </div>
+    <button class="btn-primary" style="width: 100%; justify-content: center; margin-top: 1rem;" onclick="closeSchemesModal()">
+      Acknowledge & Close
+    </button>
+  </div>
+
+  <!-- 4. Booking Counselling Session Modal -->
+  <div class="glass-panel sos-modal" id="counselling-booking-modal" style="text-align: left; max-width: 480px;">
+    <h3 style="font-weight: 800; margin-bottom: 0.8rem; color: var(--accent-pink);"><i class="fa-solid fa-user-doctor"></i> Book a Counselling Appointment</h3>
+    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">
+      Schedule a secure, confidential session with our verified psychologists. Please provide your personal details below:
+    </p>
+    <form onsubmit="submitCounsellingBooking(event)">
+      <div class="report-form-group">
+        <label for="counsel-name">Full Name</label>
+        <input type="text" id="counsel-name" class="report-input" placeholder="e.g. Priya Deshmukh" required>
+      </div>
+      <div class="report-row-2">
+        <div class="report-form-group">
+          <label for="counsel-email">Email Address</label>
+          <input type="email" id="counsel-email" class="report-input" placeholder="e.g. priya@gmail.com" required>
+        </div>
+        <div class="report-form-group">
+          <label for="counsel-age">Age</label>
+          <input type="number" id="counsel-age" class="report-input" min="12" max="100" value="22" required>
+        </div>
+      </div>
+      <div class="report-form-group">
+        <label for="counsel-concern">Preferred Therapy Concern</label>
+        <select id="counsel-concern" class="report-input">
+          <option value="Stalking Trauma / Fear Support">Fear Support (Commutes / Stalking)</option>
+          <option value="Anxiety & Stress Management">Anxiety & Stress Management</option>
+          <option value="Confidence & Empowerment Building">Confidence & Empowerment Building</option>
+        </select>
+      </div>
+      <div class="report-form-group">
+        <label for="counsel-date">Preferred Appointment Date</label>
+        <input type="date" id="counsel-date" class="report-input" required>
+      </div>
+      <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+        <button type="button" class="btn-secondary" style="flex: 1; border-color: var(--text-muted); color: var(--text-primary);" onclick="closeCounsellingModal()">Cancel</button>
+        <button type="submit" class="btn-primary" style="flex: 1; justify-content: center; background: linear-gradient(135deg, var(--accent-pink), var(--primary-purple)); box-shadow: 0 4px 15px var(--accent-pink-glow);">Confirm Booking</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 5. Voice Message Leave Modal (Siri recorder) -->
+  <div class="glass-panel sos-modal" id="voice-recorder-modal" style="text-align: center; max-width: 420px;">
+    <h3 style="font-weight: 800; margin-bottom: 0.5rem; color: var(--accent-pink);"><i class="fa-solid fa-microphone-lines"></i> Voice Assistant Recorder</h3>
+    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">
+      Leaving a distress voice message for emergency contacts...
+    </p>
+    <div style="margin: 1.5rem auto; width: 80px; height: 80px; border-radius: 50%; background: rgba(255, 94, 156, 0.1); display: flex; align-items: center; justify-content: center; position: relative;">
+      <i class="fa-solid fa-microphone" style="font-size: 2.2rem; color: var(--accent-pink); animation: micPulse 1s infinite alternate;"></i>
+    </div>
+    <div class="glass-panel" style="padding: 1rem; background: rgba(0, 0, 0, 0.02); text-align: left; max-height: 120px; overflow-y: auto; font-size: 0.85rem; border-color: var(--border-color);">
+      <span style="color: var(--text-muted); font-size: 0.72rem; font-weight: 800; text-transform: uppercase;">Real-time Transcript:</span>
+      <p id="voice-mock-transcript" style="margin-top: 0.2rem; font-style: italic;">Listening to speech...</p>
+    </div>
+    <button class="btn-primary" style="width: 100%; justify-content: center;" onclick="stopVoiceRecorderSim()">
+      Save & Send Message
+    </button>
+  </div>
+
+  <!-- 6. Write a Review Modal -->
+  <div class="glass-panel sos-modal" id="write-review-modal" style="text-align: left; max-width: 480px; z-index: 10000;">
+    <h3 style="font-weight: 800; margin-bottom: 0.8rem; color: var(--accent-pink);"><i class="fa-solid fa-star"></i> Write a Review</h3>
+    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">
+      Share your SafeHer experience to empower other women across India.
+    </p>
+    <form onsubmit="submitReview(event)">
+      <div class="report-form-group">
+        <label for="review-name">Your Name</label>
+        <input type="text" id="review-name" class="report-input" placeholder="e.g. Anjali Gupta" required>
+      </div>
+      <div class="report-form-group">
+        <label for="review-place">Your City/State</label>
+        <input type="text" id="review-place" class="report-input" placeholder="e.g. Bangalore, Karnataka" required>
+      </div>
+      <div class="report-form-group">
+        <label>Rating</label>
+        <div class="star-rating-input" id="review-star-rating">
+          <i class="fa-solid fa-star star-sel" data-val="1"></i>
+          <i class="fa-solid fa-star star-sel" data-val="2"></i>
+          <i class="fa-solid fa-star star-sel" data-val="3"></i>
+          <i class="fa-solid fa-star star-sel" data-val="4"></i>
+          <i class="fa-solid fa-star star-sel" data-val="5"></i>
+        </div>
+        <input type="hidden" id="review-rating-val" value="5">
+      </div>
+      <div class="report-form-group">
+        <label for="review-feedback">Your Feedback</label>
+        <textarea id="review-feedback" class="report-input" rows="3" placeholder="Tell us how SafeHer helped you..." required></textarea>
+      </div>
+      <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+        <button type="button" class="btn-secondary" style="flex: 1; border-color: var(--text-muted); color: var(--text-primary);" onclick="closeReviewModal()">Cancel</button>
+        <button type="submit" class="btn-primary" style="flex: 1; justify-content: center; background: linear-gradient(135deg, var(--accent-pink), var(--primary-purple));">Submit Review</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Javascript File -->
+  <script src="app.js"></script>
+</body>
+</html>
