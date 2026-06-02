@@ -9,7 +9,7 @@ help women stay safe, informed, and connected
 
 TECH STACK USED:
 
-Frontend: HTML, CSS, JavaScript / React
-UI/UX: Responsive & Mobile-First Design
-Maps & Location Services
+Frontend: HTML, CSS, JavaScript , 
+UI/UX - Responsive & Mobile First Design, 
+Maps & Location Services, 
 AI-Powered Assistance
