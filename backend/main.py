@@ -148,10 +148,10 @@ def delete_contact(contact_id: int, db: Session = Depends(get_db)):
     return {"detail": "Contact deleted successfully"}
 
 
-# --- API Endpoints: Safety Incidents ---
 @app.get("/api/incidents", response_model=List[schemas.IncidentOut])
 def get_incidents(db: Session = Depends(get_db)):
-    return db.query(models.Incident).order_by(models.Incident.created_at.desc()).all()
+    ten_minutes_ago = datetime.datetime.utcnow() - datetime.timedelta(minutes=10)
+    return db.query(models.Incident).filter(models.Incident.created_at >= ten_minutes_ago).order_by(models.Incident.created_at.desc()).all()
 
 @app.post("/api/incidents", response_model=schemas.IncidentOut, status_code=status.HTTP_201_CREATED)
 async def create_incident(
@@ -275,7 +275,7 @@ async def chat_with_siri(request: schemas.ChatRequest):
             "🚨 <strong>No Problem - Be Calm</strong><br>"
             "1. Dial the national emergency helpline: <strong>112</strong> or Women helpline: <strong>1091</strong> immediately.<br>"
             "2. Click the emergency <strong>SOS panic button</strong> now to alert your contacts.<br>"
-            "3. The nearest police station is <strong>Mumbai Police Station</strong> (150m away). Tap Smart Route Map to navigate."
+            "3. Visit nearest police station <a href=\"https://www.google.com/maps/search/?api=1&query=police+station\" target=\"_blank\" class=\"btn-primary\" style=\"display:inline-flex; align-items:center; gap:0.3rem; padding:0.3rem 0.6rem; font-size:0.75rem; border-radius:6px; text-decoration:none; margin-left:0.5rem; font-weight:800; color:white; cursor:pointer;\">Click Here</a>"
         )
         return schemas.ChatResponse(
             response=response_text,
@@ -345,7 +345,7 @@ async def chat_with_siri(request: schemas.ChatRequest):
                 "🚨 <strong>No Problem - Be Calm</strong><br>"
                 "1. Dial the national emergency helpline: <strong>112</strong> or Women helpline: <strong>1091</strong> immediately.<br>"
                 "2. Click the emergency <strong>SOS panic button</strong> now to alert your contacts.<br>"
-                "3. The nearest police station is <strong>Mumbai Police Station</strong> (150m away). Tap Smart Route Map to navigate."
+                "3. Visit nearest police station <a href=\"https://www.google.com/maps/search/?api=1&query=police+station\" target=\"_blank\" class=\"btn-primary\" style=\"display:inline-flex; align-items:center; gap:0.3rem; padding:0.3rem 0.6rem; font-size:0.75rem; border-radius:6px; text-decoration:none; margin-left:0.5rem; font-weight:800; color:white; cursor:pointer;\">Click Here</a>"
             )
         else:
             msg_lower = user_msg.lower()

@@ -3,6 +3,11 @@
  * Core Application Logic, Heart Cursor, Siri Assistant, Vocal "Hey SafeHer" Triggers
  */
 
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let isVoiceListening = false;
+let voiceAssistantRecognition = null;
+let voiceRecorderRecognition = null;
 let registeredContacts = []; // Global store for SOS emergency contacts dispatch
 let userLat = null;
 let userLng = null;
@@ -687,20 +692,15 @@ async function generateSiriResponse(userInput, isDistressed) {
       const data = await res.json();
       
       if (data.is_distressed) {
-        let policeText = "Mumbai Police Station (150m away)";
+        let mapsPoliceUrl = "https://www.google.com/maps/search/?api=1&query=police+station";
         if (userLat !== null && userLng !== null) {
-          try {
-            const station = await getNearestPoliceStation(userLat, userLng);
-            policeText = `${station.name} (${station.distance}m away)`;
-          } catch (e) {
-            console.error(e);
-          }
+          mapsPoliceUrl = `https://www.google.com/maps/search/?api=1&query=police+station&center=${userLat},${userLng}`;
         }
         
         data.response = `🚨 <strong>No Problem - Be Calm</strong><br>` +
           `1. Dial the national emergency helpline: <strong>112</strong> or Women helpline: <strong>1091</strong> immediately.<br>` +
           `2. Click the emergency <button class="btn-danger" style="padding:0.3rem 0.6rem; font-size:0.75rem; border-radius:6px; font-weight:800; cursor:pointer;" onclick="switchDashboardTab('sos')">SOS panic button</button> now to alert your contacts.<br>` +
-          `3. The nearest police station is <strong>${policeText}</strong>. Tap Smart Route Map to navigate.`;
+          `3. Visit nearest police station <a href="${mapsPoliceUrl}" target="_blank" class="btn-primary" style="display:inline-flex; align-items:center; gap:0.3rem; padding:0.3rem 0.6rem; font-size:0.75rem; border-radius:6px; text-decoration:none; margin-left:0.5rem; font-weight:800; cursor:pointer; color:white;">Click Here</a>`;
       }
       
       appendChatBubble(data.response, 'ai', data.emotion_detected);
@@ -714,21 +714,16 @@ async function generateSiriResponse(userInput, isDistressed) {
   } catch (err) {
     console.error("Failed to generate Siri response:", err);
     if (isDistressed) {
-      let policeText = "Mumbai Police Station (150m away)";
+      let mapsPoliceUrl = "https://www.google.com/maps/search/?api=1&query=police+station";
       if (userLat !== null && userLng !== null) {
-        try {
-          const station = await getNearestPoliceStation(userLat, userLng);
-          policeText = `${station.name} (${station.distance}m away)`;
-        } catch (e) {
-          console.error(e);
-        }
+        mapsPoliceUrl = `https://www.google.com/maps/search/?api=1&query=police+station&center=${userLat},${userLng}`;
       }
 
       appendChatBubble(
         `🚨 <strong>No Problem - Be Calm</strong><br>` +
         `1. Dial the national emergency helpline: <strong>112</strong> or Women helpline: <strong>1091</strong> immediately.<br>` +
         `2. Click the emergency <button class="btn-danger" style="padding:0.3rem 0.6rem; font-size:0.75rem; border-radius:6px; font-weight:800; cursor:pointer;" onclick="switchDashboardTab('sos')">SOS panic button</button> now to alert your contacts.<br>` +
-        `3. The nearest police station is <strong>${policeText}</strong>. Tap Smart Route Map to navigate.`,
+        `3. Visit nearest police station <a href="${mapsPoliceUrl}" target="_blank" class="btn-primary" style="display:inline-flex; align-items:center; gap:0.3rem; padding:0.3rem 0.6rem; font-size:0.75rem; border-radius:6px; text-decoration:none; margin-left:0.5rem; font-weight:800; cursor:pointer; color:white;">Click Here</a>`,
         'ai',
         'Distress Sentiments Detected / Threat Level High'
       );
@@ -1161,22 +1156,77 @@ let activeVoiceIdx = 0;
 
 function startVoiceRecorderSim() {
   voiceRecModal.style.display = 'flex';
-  voiceTranscriptText.textContent = "Siri listening... speak now.";
+  voiceTranscriptText.textContent = "Listening to your voice... Speak in English now.";
   activeVoiceIdx = 0;
   
-  clearInterval(voiceRecInterval);
-  voiceRecInterval = setInterval(() => {
-    if (activeVoiceIdx < voiceTranscripts.length) {
-      voiceTranscriptText.textContent = voiceTranscripts[activeVoiceIdx];
-      activeVoiceIdx++;
-    } else {
-      clearInterval(voiceRecInterval);
-      stopVoiceRecorderSim(); // Automatically stop and send when transcription completes
+  if (SpeechRecognition) {
+    if (voiceRecorderRecognition) {
+      try {
+        voiceRecorderRecognition.onend = null;
+        voiceRecorderRecognition.stop();
+      } catch(e) {}
     }
-  }, 1800);
+    
+    voiceRecorderRecognition = new SpeechRecognition();
+    voiceRecorderRecognition.continuous = false; // Auto-stop when the user stops speaking
+    voiceRecorderRecognition.interimResults = true;
+    voiceRecorderRecognition.lang = 'en-US'; // English listening mode
+    
+    let finalTranscript = '';
+    
+    voiceRecorderRecognition.onresult = (event) => {
+      let interimTranscript = '';
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript + ' ';
+        } else {
+          interimTranscript += event.results[i][0].transcript;
+        }
+      }
+      const currentText = finalTranscript + interimTranscript;
+      voiceTranscriptText.textContent = currentText || "Listening... speak now.";
+    };
+    
+    voiceRecorderRecognition.onerror = (event) => {
+      console.error("Speech recognition error:", event.error);
+      if (event.error === 'not-allowed') {
+        voiceTranscriptText.textContent = "Microphone access denied. Please check site permissions.";
+      } else {
+        voiceTranscriptText.textContent = "Recognition error: " + event.error;
+      }
+    };
+    
+    voiceRecorderRecognition.onend = () => {
+      console.log("Speech recognition stopped automatically.");
+      // Small timeout to allow final states to propagate, then automatically stop modal and send message
+      setTimeout(stopVoiceRecorderSim, 500);
+    };
+    
+    voiceRecorderRecognition.start();
+  } else {
+    // Fallback: Browser does not support speech recognition, run simulation
+    voiceTranscriptText.textContent = "Speech recognition not supported in this browser. (Simulated message)";
+    clearInterval(voiceRecInterval);
+    voiceRecInterval = setInterval(() => {
+      if (activeVoiceIdx < voiceTranscripts.length) {
+        voiceTranscriptText.textContent = voiceTranscripts[activeVoiceIdx];
+        activeVoiceIdx++;
+      } else {
+        clearInterval(voiceRecInterval);
+        stopVoiceRecorderSim();
+      }
+    }, 1800);
+  }
 }
 
 async function stopVoiceRecorderSim() {
+  if (voiceRecorderRecognition) {
+    try {
+      voiceRecorderRecognition.onend = null;
+      voiceRecorderRecognition.stop();
+    } catch(e) {}
+  }
+  
   clearInterval(voiceRecInterval);
   voiceRecModal.style.display = 'none';
   
@@ -1187,7 +1237,11 @@ async function stopVoiceRecorderSim() {
     address = await getAddressFromCoords(userLat, userLng);
   }
   
-  const transcriptText = voiceTranscriptText.textContent;
+  let transcriptText = voiceTranscriptText.textContent.trim();
+  if (transcriptText.startsWith("Listening") || transcriptText.startsWith("Microphone") || transcriptText.startsWith("Speech recognition")) {
+    transcriptText = "Emergency voice note dispatch.";
+  }
+  
   const message = `URGENT Voice Dispatch: "${transcriptText}". My location: ${address}${mapsUrl ? ' - ' + mapsUrl : ''}`;
   
   const familyFriendContacts = registeredContacts.filter(c => c.relation !== 'Support Center');
