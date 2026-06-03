@@ -6,6 +6,8 @@
 let registeredContacts = []; // Global store for SOS emergency contacts dispatch
 let userLat = null;
 let userLng = null;
+let sosAutoSendTimer = null;
+let sosCountdownVal = 5;
 
 // 3. HEART CUSTOM CURSOR & PARTICLES
 const cursor = document.getElementById('custom-cursor');
@@ -386,6 +388,7 @@ function triggerSOSCoreSystem() {
         document.getElementById('sos-coord-val').textContent = address;
         
         sosModal.style.display = 'flex';
+        startSOSCountdown();
       },
       (error) => {
         console.warn("Geolocation failed, using landmark backup:", error);
@@ -395,6 +398,7 @@ function triggerSOSCoreSystem() {
         document.getElementById('sos-coord-val').textContent = currentLandmark;
         
         sosModal.style.display = 'flex';
+        startSOSCountdown();
       }
     );
   } else {
@@ -404,6 +408,51 @@ function triggerSOSCoreSystem() {
     document.getElementById('sos-coord-val').textContent = currentLandmark;
     
     sosModal.style.display = 'flex';
+    startSOSCountdown();
+  }
+}
+
+function startSOSCountdown() {
+  if (sosAutoSendTimer) {
+    clearInterval(sosAutoSendTimer);
+  }
+  
+  sosCountdownVal = 5;
+  const btnText = document.getElementById('sos-whatsapp-btn-text');
+  if (btnText) {
+    btnText.textContent = `Send Location on WhatsApp (Auto-sending in ${sosCountdownVal}s)`;
+  }
+
+  sosAutoSendTimer = setInterval(() => {
+    sosCountdownVal--;
+    if (btnText) {
+      btnText.textContent = `Send Location on WhatsApp (Auto-sending in ${sosCountdownVal}s)`;
+    }
+    
+    if (sosCountdownVal <= 0) {
+      clearInterval(sosAutoSendTimer);
+      sosAutoSendTimer = null;
+      if (btnText) {
+        btnText.textContent = "Send Location on WhatsApp";
+      }
+      dispatchWhatsAppLocation();
+    }
+  }, 1000);
+}
+
+function handleWhatsAppBtnClick() {
+  stopSOSCountdown();
+  dispatchWhatsAppLocation();
+}
+
+function stopSOSCountdown() {
+  if (sosAutoSendTimer) {
+    clearInterval(sosAutoSendTimer);
+    sosAutoSendTimer = null;
+  }
+  const btnText = document.getElementById('sos-whatsapp-btn-text');
+  if (btnText) {
+    btnText.textContent = "Send Location on WhatsApp";
   }
 }
 
@@ -442,6 +491,7 @@ function sendWhatsAppAlert(phone, message) {
 }
 
 function dismissSOSAlert(isCallRescue = false) {
+  stopSOSCountdown();
   stopSirenSound();
   strobeOverlay.style.display = 'none';
   sosModal.style.display = 'none';
