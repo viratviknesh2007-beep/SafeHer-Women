@@ -270,6 +270,7 @@ async def chat_with_siri(request: schemas.ChatRequest):
     if gemini_key:
         try:
             import google.generativeai as genai
+            print(f"DEBUG: google-generativeai SDK Version = {genai.__version__}")
             genai.configure(api_key=gemini_key)
             model = genai.GenerativeModel('gemini-1.5-flash')
             
