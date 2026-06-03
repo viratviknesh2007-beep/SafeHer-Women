@@ -3,6 +3,8 @@
  * Core Application Logic, Heart Cursor, Siri Assistant, Vocal "Hey SafeHer" Triggers
  */
 
+let registeredContacts = []; // Global store for SOS emergency contacts dispatch
+
 // 3. HEART CUSTOM CURSOR & PARTICLES
 const cursor = document.getElementById('custom-cursor');
 const cursorGlow = document.getElementById('custom-cursor-glow');
@@ -327,13 +329,14 @@ if (panicSOSBtn) {
 }
 
 function triggerSOSCoreSystem() {
-  const currentLandmark = landmarks[activeLandmarkIdx];
-  
-  document.getElementById('sos-coord-val').textContent = currentLandmark;
-  document.getElementById('modal-val-gps').textContent = currentLandmark;
-  document.getElementById('sms-body-preview').textContent = 
-    `"URGENT: SafeHer Indian Shield alert from Priya! She feels unsafe near ${currentLandmark}. Track path: map.safeher.org/track"`;
-  
+  let contactPhone = "";
+  if (registeredContacts && registeredContacts.length > 0) {
+    const familyFriend = registeredContacts.find(c => c.relation !== 'Support Center');
+    if (familyFriend) {
+      contactPhone = familyFriend.phone.replace(/[^0-9+]/g, '');
+    }
+  }
+
   const sirenChecked = document.getElementById('check-siren-trigger').checked;
   if (sirenChecked) {
     startSirenSound();
@@ -343,8 +346,52 @@ function triggerSOSCoreSystem() {
   if (strobeChecked) {
     strobeOverlay.style.display = 'block';
   }
-  
-  sosModal.style.display = 'flex';
+
+  // Get real-life GPS coordinates using browser Geolocation API
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+        const text = `URGENT: SafeHer SOS Alert! I feel unsafe. Track my location here: ${mapsUrl}`;
+        
+        document.getElementById('modal-val-gps').textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        document.getElementById('sos-coord-val').textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        
+        sosModal.style.display = 'flex';
+        sendWhatsAppAlert(contactPhone, text);
+      },
+      (error) => {
+        console.warn("Geolocation failed, using landmark backup:", error);
+        const currentLandmark = landmarks[activeLandmarkIdx];
+        const text = `URGENT: SafeHer SOS Alert! I feel unsafe near ${currentLandmark}.`;
+        
+        document.getElementById('modal-val-gps').textContent = currentLandmark;
+        document.getElementById('sos-coord-val').textContent = currentLandmark;
+        
+        sosModal.style.display = 'flex';
+        sendWhatsAppAlert(contactPhone, text);
+      }
+    );
+  } else {
+    const currentLandmark = landmarks[activeLandmarkIdx];
+    const text = `URGENT: SafeHer SOS Alert! I feel unsafe near ${currentLandmark}.`;
+    
+    document.getElementById('modal-val-gps').textContent = currentLandmark;
+    document.getElementById('sos-coord-val').textContent = currentLandmark;
+    
+    sosModal.style.display = 'flex';
+    sendWhatsAppAlert(contactPhone, text);
+  }
+}
+
+function sendWhatsAppAlert(phone, message) {
+  let whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+  if (phone) {
+    whatsappUrl = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
+  }
+  window.open(whatsappUrl, '_blank');
 }
 
 function dismissSOSAlert(isCallRescue = false) {
@@ -877,7 +924,7 @@ function closeSchemesModal() {
 }
 
 function openCounsellingModal() {
-  counsellingModal.style.display = 'flex';
+  alert("🌿 Counselling Bookings: This feature is coming soon in the next release of SafeHer!");
 }
 
 function closeCounsellingModal() {
@@ -952,14 +999,7 @@ function stopVoiceRecorderSim() {
 
 // 2. "Smart Wearable Integration" Pairing simulator
 function pairWearableDevice(deviceName) {
-  alert(`🔌 Bluetooth Scanning initialized...\nLooking for local ${deviceName} signals...`);
-  
-  setTimeout(() => {
-    const isSuccess = confirm(`Device Found: [SafeHer-Sync ${deviceName}]\nWould you like to pair and authorize immediate SOS button triggers on wearable clicks?`);
-    if (isSuccess) {
-      alert(`✅ Pairing Complete! Your ${deviceName} is successfully linked as an emergency SOS trigger.`);
-    }
-  }, 1000);
+  alert(`🔌 Smart Wearable Integration: Connecting to ${deviceName} is coming soon!`);
 }
 
 // 3. "Crowd Shield" ASK FOR HELP simulator
@@ -983,8 +1023,7 @@ function startAskHelpFlow() {
   
   clearTimeout(askHelpHoldTimer);
   askHelpHoldTimer = setTimeout(() => {
-    const currentLandmark = landmarks[activeLandmarkIdx];
-    alert(`🚨 CROWD SHIELD ACTIVATED!\nImmediate panic alerts dispatched to 14 verified volunteers near: ${currentLandmark}.\nRapid rescue chain established!`);
+    alert("🛡️ Crowd Shield Rapid Response: This community network feature is coming soon in the next release!");
     cancelAskHelpFlow();
   }, 1200); // Trigger after holding 1.2 seconds
 }
@@ -1158,6 +1197,7 @@ async function loadContacts() {
   try {
     const res = await fetch('/api/contacts');
     const contacts = await res.json();
+    registeredContacts = contacts; // Save globally for SOS WhatsApp dispatch
     const contactsGrid = document.getElementById('contacts-grid-box');
     const selector = document.getElementById('checkin-contact-select');
     if (!contactsGrid) return;

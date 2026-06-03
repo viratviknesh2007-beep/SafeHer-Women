@@ -309,7 +309,7 @@ async def chat_with_siri(request: schemas.ChatRequest):
             
             prompt = f"{system_instruction}\n\nUser says: {user_msg}"
             response = client.models.generate_content(
-                model='gemini-1.5-flash',
+                model='gemini-2.0-flash',
                 contents=prompt
             )
             response_text = response.text

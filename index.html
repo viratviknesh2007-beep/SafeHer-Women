@@ -241,7 +241,8 @@
         </div>
         
         <!-- Feature 2: Counselling Support -->
-        <div class="glass-panel feature-card">
+        <div class="glass-panel feature-card coming-soon">
+          <span class="coming-soon-badge">Coming Soon</span>
           <div class="feature-icon-box"><i class="fa-solid fa-handshake-angle"></i></div>
           <h3>Mental Health Counselling</h3>
           <p>Book private sessions with certified psychologists and mental wellness counselors to address stalking anxiety, stress, or guidance.</p>
@@ -261,7 +262,8 @@
         </div>
         
         <!-- Feature 4: Smart Wearable Integration (Wearable buttons only) -->
-        <div class="glass-panel feature-card">
+        <div class="glass-panel feature-card coming-soon">
+          <span class="coming-soon-badge">Coming Soon</span>
           <div class="feature-icon-box"><i class="fa-solid fa-clock"></i></div>
           <h3>Smart Wearable Integration</h3>
           <p>Establish direct wireless pairing links with your fitness accessories. Sync triggers automatically on wearable clicks.</p>
@@ -276,7 +278,8 @@
         </div>
         
         <!-- Feature 5: Crowd Shield Feature (Hold to Ask for Help) -->
-        <div class="glass-panel feature-card">
+        <div class="glass-panel feature-card coming-soon">
+          <span class="coming-soon-badge">Coming Soon</span>
           <div class="feature-icon-box"><i class="fa-solid fa-people-group"></i></div>
           <h3>Crowd Shield Feature</h3>
           <p>Creates a community-based rapid response network. Tap and hold the panic button below to instantly alert nearby verified volunteers.</p>
@@ -292,20 +295,20 @@
     <div class="stats-banner">
       <div class="glass-panel stats-grid">
         <div class="stat-item">
-          <div class="stat-number">2.4M+</div>
-          <div class="stat-label">Indian Women Safeguarded</div>
+          <div class="stat-number">100%</div>
+          <div class="stat-label">Open Source & Privacy First</div>
         </div>
         <div class="stat-item">
-          <div class="stat-number">12.5k</div>
-          <div class="stat-label">Emergency Alerts Answered</div>
+          <div class="stat-number">0</div>
+          <div class="stat-label">Personal Data Logged</div>
         </div>
         <div class="stat-item">
-          <div class="stat-number">98%</div>
-          <div class="stat-label">Safe Route Precision</div>
+          <div class="stat-number">1-Tap</div>
+          <div class="stat-label">Instant Emergency SOS Alert</div>
         </div>
         <div class="stat-item">
-          <div class="stat-number">45+</div>
-          <div class="stat-label">NGO & Govt Alliances</div>
+          <div class="stat-number">24/7</div>
+          <div class="stat-label">Voice Assistant Support (Gemini/ChatGPT)</div>
         </div>
       </div>
     </div>
@@ -1253,20 +1256,25 @@
     <div class="sos-modal-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
     <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--danger-red);">SOS Alert Activated!</h2>
     <p style="color: var(--text-secondary); font-size: 0.95rem;">
-      Your emergency location <strong id="modal-val-gps">Gateway of India (120m away)</strong> has been dispatched to your trusted contacts network.
+      Your emergency location <strong id="modal-val-gps">Gateway of India (120m away)</strong> has been captured.
     </p>
     <div class="glass-panel" style="padding: 1rem; background: rgba(255, 59, 48, 0.05); border-color: rgba(255, 59, 48, 0.2); text-align: left;">
-      <h4 style="font-weight: 800; margin-bottom: 0.3rem;"><i class="fa-solid fa-message"></i> SMS Sent Preview:</h4>
-      <p style="font-size: 0.85rem; color: var(--text-secondary);" id="sms-body-preview">
-        "URGENT: SafeHer Indian Shield alert from Priya! She feels unsafe near Gateway of India (120m away). Track path: map.safeher.org/track"
+      <h4 style="font-weight: 800; margin-bottom: 0.3rem;"><i class="fa-solid fa-square-phone"></i> Instant Helpline Calling:</h4>
+      <p style="font-size: 0.85rem; color: var(--text-secondary);">
+        Please use the helpline options below to make an emergency call immediately, or tap the WhatsApp prompt to share your live GPS location.
       </p>
     </div>
-    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
-      <button class="btn-secondary" style="flex: 1; border-color: var(--text-muted); color: var(--text-primary);" onclick="dismissSOSAlert()">
-        False Alarm
-      </button>
-      <button class="btn-danger" style="flex: 1;" onclick="dismissSOSAlert(true)">
-        Call Emergency Desk
+    <div style="display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1rem; width: 100%;">
+      <div style="display: flex; gap: 1rem; width: 100%;">
+        <a href="tel:112" class="btn-danger" style="flex: 1; text-align: center; justify-content: center; text-decoration: none; padding: 0.8rem 1.2rem; font-size: 0.95rem;">
+          <i class="fa-solid fa-phone"></i> Call 112
+        </a>
+        <a href="tel:1091" class="btn-primary" style="flex: 1; text-align: center; justify-content: center; text-decoration: none; padding: 0.8rem 1.2rem; font-size: 0.95rem; background: linear-gradient(135deg, var(--accent-pink), var(--primary-purple));">
+          <i class="fa-solid fa-phone"></i> Call 1091
+        </a>
+      </div>
+      <button class="btn-secondary" style="width: 100%; border-color: var(--text-muted); color: var(--text-primary); padding: 0.8rem 1.2rem;" onclick="dismissSOSAlert()">
+        Dismiss Alert (False Alarm)
       </button>
     </div>
   </div>
