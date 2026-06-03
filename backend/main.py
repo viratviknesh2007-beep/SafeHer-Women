@@ -149,9 +149,18 @@ def delete_contact(contact_id: int, db: Session = Depends(get_db)):
 
 
 @app.get("/api/incidents", response_model=List[schemas.IncidentOut])
-def get_incidents(db: Session = Depends(get_db)):
+def get_incidents(location: Optional[str] = None, db: Session = Depends(get_db)):
     ten_minutes_ago = datetime.datetime.utcnow() - datetime.timedelta(minutes=10)
-    return db.query(models.Incident).filter(models.Incident.created_at >= ten_minutes_ago).order_by(models.Incident.created_at.desc()).all()
+    if location:
+        from sqlalchemy import or_
+        return db.query(models.Incident).filter(
+            or_(
+                models.Incident.created_at >= ten_minutes_ago,
+                models.Incident.location.like(f"%{location}%")
+            )
+        ).order_by(models.Incident.created_at.desc()).all()
+    else:
+        return db.query(models.Incident).filter(models.Incident.created_at >= ten_minutes_ago).order_by(models.Incident.created_at.desc()).all()
 
 @app.post("/api/incidents", response_model=schemas.IncidentOut, status_code=status.HTTP_201_CREATED)
 async def create_incident(

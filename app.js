@@ -704,10 +704,6 @@ async function generateSiriResponse(userInput, isDistressed) {
       }
       
       appendChatBubble(data.response, 'ai', data.emotion_detected);
-      if (data.is_distressed) {
-        switchDashboardTab('sos');
-        triggerSOSCoreSystem();
-      }
     } else {
       throw new Error("API call failed");
     }
@@ -744,7 +740,6 @@ if (chatMicBtn) {
           chatInput.value = "Help me, someone is following me!";
           chatMicBtn.classList.remove('listening');
           processUserChatMessage();
-          triggerSOSCoreSystem();
         }, 3000);
       }
       return;
@@ -1679,7 +1674,12 @@ async function deleteContact(id) {
 
 async function loadIncidents() {
   try {
-    const res = await fetch('/api/incidents');
+    let url = '/api/incidents';
+    const userAddressEl = document.getElementById('nav-user-address');
+    if (userAddressEl && userAddressEl.textContent && !userAddressEl.textContent.startsWith("Locating") && !userAddressEl.textContent.startsWith("Could not")) {
+      url += '?location=' + encodeURIComponent(userAddressEl.textContent.trim());
+    }
+    const res = await fetch(url);
     const incidents = await res.json();
     const list = document.querySelector('.recent-reports-panel');
     if (!list) return;
