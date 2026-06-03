@@ -4,6 +4,8 @@
  */
 
 let registeredContacts = []; // Global store for SOS emergency contacts dispatch
+let userLat = null;
+let userLng = null;
 
 // 3. HEART CUSTOM CURSOR & PARTICLES
 const cursor = document.getElementById('custom-cursor');
@@ -143,6 +145,11 @@ function switchView(viewId, panelId = 'sos') {
 }
 
 function switchDashboardTab(tabId) {
+  if (tabId === 'comm') {
+    alert("🛡️ Safety Circle: This community feature is coming soon in the next release of SafeHer!");
+    return;
+  }
+
   document.querySelectorAll('.db-panel').forEach(panel => {
     panel.classList.remove('active');
   });
@@ -328,6 +335,32 @@ if (panicSOSBtn) {
   });
 }
 
+async function getAddressFromCoords(lat, lng) {
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`, {
+      headers: {
+        'Accept-Language': 'en',
+        'User-Agent': 'SafeHer-WomenSafety-App'
+      }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const addr = data.address;
+      if (addr) {
+        const road = addr.road || addr.pedestrian || addr.suburb || '';
+        const city = addr.city || addr.town || addr.village || addr.county || '';
+        const state = addr.state || '';
+        let shortAddr = [road, city, state].filter(Boolean).join(', ');
+        return shortAddr || data.display_name;
+      }
+      return data.display_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+    }
+  } catch (e) {
+    console.error("Reverse geocoding failed:", e);
+  }
+  return `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+}
+
 function triggerSOSCoreSystem() {
   let contactPhone = "";
   if (registeredContacts && registeredContacts.length > 0) {
@@ -350,14 +383,17 @@ function triggerSOSCoreSystem() {
   // Get real-life GPS coordinates using browser Geolocation API
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const lat = position.coords.latitude;
-        const lng = position.coords.longitude;
-        const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+      async (position) => {
+        userLat = position.coords.latitude;
+        userLng = position.coords.longitude;
+        const mapsUrl = `https://www.google.com/maps?q=${userLat},${userLng}`;
+        
+        // Get reverse geocoded address
+        const address = await getAddressFromCoords(userLat, userLng);
         const text = `URGENT: SafeHer SOS Alert! I feel unsafe. Track my location here: ${mapsUrl}`;
         
-        document.getElementById('modal-val-gps').textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-        document.getElementById('sos-coord-val').textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        document.getElementById('modal-val-gps').textContent = address;
+        document.getElementById('sos-coord-val').textContent = address;
         
         sosModal.style.display = 'flex';
         sendWhatsAppAlert(contactPhone, text);
@@ -404,11 +440,24 @@ function dismissSOSAlert(isCallRescue = false) {
   }
 }
 
-function refreshGPSLocation() {
-  activeLandmarkIdx = (activeLandmarkIdx + 1) % landmarks.length;
-  const currentLandmark = landmarks[activeLandmarkIdx];
-  document.getElementById('sos-coord-val').textContent = currentLandmark;
-  createBurstParticle(100, 100);
+async function refreshGPSLocation() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        userLat = position.coords.latitude;
+        userLng = position.coords.longitude;
+        const address = await getAddressFromCoords(userLat, userLng);
+        document.getElementById('sos-coord-val').textContent = address;
+        createBurstParticle(100, 100);
+      },
+      (error) => {
+        console.warn("Geolocation failed on refresh:", error);
+        alert("Could not retrieve GPS coordinates. Please check location permissions.");
+      }
+    );
+  } else {
+    alert("Geolocation is not supported by your browser.");
+  }
 }
 
 
@@ -1127,7 +1176,154 @@ async function submitReview(event) {
   }
 }
 
-// --- API Loader Helpers ---
+// -------------------------------------------------------------
+// SMART DESTINATIONS PLANNING HUB
+// -------------------------------------------------------------
+async function updateNavigationUserLocation() {
+  const userAddressEl = document.getElementById('nav-user-address');
+  if (userAddressEl) {
+    userAddressEl.textContent = "Locating your GPS coordinates...";
+  }
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        userLat = position.coords.latitude;
+        userLng = position.coords.longitude;
+        const address = await getAddressFromCoords(userLat, userLng);
+        if (userAddressEl) {
+          userAddressEl.textContent = address;
+        }
+      },
+      (error) => {
+        console.warn("Navigation geoloc failed:", error);
+        if (userAddressEl) {
+          userAddressEl.textContent = "Could not retrieve GPS location automatically. (Permission Denied)";
+        }
+      }
+    );
+  } else {
+    if (userAddressEl) {
+      userAddressEl.textContent = "Geolocation not supported by browser.";
+    }
+  }
+}
+
+function initDestinationsHub() {
+  const types = ['home', 'work', 'friend'];
+  types.forEach(type => {
+    const container = document.getElementById(`dest-content-${type}`);
+    if (!container) return;
+    
+    const address = localStorage.getItem(`safeher_dest_${type}`);
+    if (address) {
+      container.innerHTML = `
+        <p class="dest-address-text">${address}</p>
+        <div class="dest-btn-group">
+          <button class="btn-primary" style="flex: 1; padding: 0.5rem 0.8rem; font-size: 0.78rem;" onclick="routeToDestination('${type}')">
+            <i class="fa-solid fa-directions"></i> Directions
+          </button>
+          <button class="btn-secondary" style="padding: 0.5rem 0.8rem; font-size: 0.78rem;" onclick="editDestination('${type}')">
+            <i class="fa-solid fa-pen"></i> Edit
+          </button>
+        </div>
+      `;
+    } else {
+      container.innerHTML = `
+        <input type="text" class="dest-input" id="dest-input-${type}" placeholder="Enter address here...">
+        <button class="btn-primary" style="width: 100%; padding: 0.5rem; font-size: 0.8rem; justify-content: center;" onclick="saveDestination('${type}')">
+          <i class="fa-solid fa-floppy-disk"></i> Save Destination
+        </button>
+      `;
+    }
+  });
+  bindHoverInteractions();
+  updateIncidentFormRoutes();
+}
+
+function saveDestination(type) {
+  const input = document.getElementById(`dest-input-${type}`);
+  if (!input) return;
+  const address = input.value.trim();
+  if (!address) {
+    alert("Please enter a valid address.");
+    return;
+  }
+  localStorage.setItem(`safeher_dest_${type}`, address);
+  initDestinationsHub();
+}
+
+function editDestination(type) {
+  const container = document.getElementById(`dest-content-${type}`);
+  if (!container) return;
+  
+  const currentVal = localStorage.getItem(`safeher_dest_${type}`) || "";
+  container.innerHTML = `
+    <input type="text" class="dest-input" id="dest-input-${type}" placeholder="Enter address here..." value="${currentVal}">
+    <button class="btn-primary" style="width: 100%; padding: 0.5rem; font-size: 0.8rem; justify-content: center;" onclick="saveDestination('${type}')">
+      <i class="fa-solid fa-floppy-disk"></i> Save Destination
+    </button>
+  `;
+  bindHoverInteractions();
+}
+
+function routeToDestination(type) {
+  const address = localStorage.getItem(`safeher_dest_${type}`);
+  if (!address) return;
+  
+  let mapsUrl = "";
+  if (userLat !== null && userLng !== null) {
+    mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${encodeURIComponent(address)}`;
+  } else {
+    mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
+  }
+  window.open(mapsUrl, '_blank');
+}
+
+function updateIncidentFormRoutes() {
+  const container = document.getElementById('quick-incident-routes');
+  if (!container) return;
+  
+  container.innerHTML = '';
+  
+  const home = localStorage.getItem('safeher_dest_home');
+  const work = localStorage.getItem('safeher_dest_work');
+  const friend = localStorage.getItem('safeher_dest_friend');
+  
+  const locationInput = document.getElementById('incident-location');
+  
+  const addBadge = (label, value) => {
+    const badge = document.createElement('button');
+    badge.type = 'button';
+    badge.className = 'route-badge';
+    badge.textContent = label;
+    badge.onclick = () => {
+      if (locationInput) {
+        locationInput.value = value;
+      }
+    };
+    container.appendChild(badge);
+  };
+  
+  if (home) {
+    addBadge("At Home", home);
+  }
+  if (work) {
+    addBadge("At Work", work);
+  }
+  if (friend) {
+    addBadge("At Friend's", friend);
+  }
+  if (home && work) {
+    addBadge("Home ↔ Work", `Between Home (${home}) and Work (${work})`);
+  }
+  if (home && friend) {
+    addBadge("Home ↔ Friend", `Between Home (${home}) and Friend's Place (${friend})`);
+  }
+  if (work && friend) {
+    addBadge("Work ↔ Friend", `Between Work (${work}) and Friend's Place (${friend})`);
+  }
+  bindHoverInteractions();
+}
 
 async function loadReviews() {
   try {
@@ -1324,3 +1520,6 @@ function formatTimeAgo(date) {
 loadReviews();
 loadContacts();
 loadIncidents();
+updateNavigationUserLocation();
+initDestinationsHub();
+updateIncidentFormRoutes();

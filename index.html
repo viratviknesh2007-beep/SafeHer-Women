@@ -731,179 +731,52 @@
             </div>
           </div>
           
-          <div class="map-view-grid">
-            <div class="glass-panel map-container-card">
-              
-              <!-- Custom beautiful vector dashboard representing map layouts -->
-              <svg class="map-svg-element" id="interactive-map-svg" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <pattern id="grid-pattern" width="30" height="30" patternUnits="userSpaceOnUse">
-                    <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(108, 99, 255, 0.08)" stroke-width="1"/>
-                  </pattern>
-                  <radialGradient id="crime-hotspot-1" cx="40%" cy="50%" r="90" fx="40%" fy="50%">
-                    <stop offset="0%" stop-color="#FF3B30" stop-opacity="0.45"/>
-                    <stop offset="100%" stop-color="#FF3B30" stop-opacity="0"/>
-                  </radialGradient>
-                  <radialGradient id="crime-hotspot-2" cx="70%" cy="30%" r="70" fx="70%" fy="30%">
-                    <stop offset="0%" stop-color="#FF3B30" stop-opacity="0.4"/>
-                    <stop offset="100%" stop-color="#FF3B30" stop-opacity="0"/>
-                  </radialGradient>
-                </defs>
-                <rect width="600" height="400" fill="url(#grid-pattern)"/>
-                
-                <!-- Map Background Zones -->
-                <rect x="50" y="50" width="150" height="120" rx="10" fill="rgba(108, 99, 255, 0.05)" stroke="rgba(108, 99, 255, 0.1)"/>
-                <text x="70" y="80" fill="var(--text-muted)" font-size="10" font-weight="700">Commercial Hub</text>
-                
-                <rect x="380" y="200" width="170" height="150" rx="10" fill="rgba(0, 194, 168, 0.05)" stroke="rgba(0, 194, 168, 0.1)"/>
-                <text x="400" y="230" fill="var(--text-muted)" font-size="10" font-weight="700">Gateway Park</text>
-
-                <!-- Crime Heatmap Circles -->
-                <circle id="map-heatmap-c1" cx="220" cy="180" r="100" fill="url(#crime-hotspot-1)" style="display: none;"/>
-                <circle id="map-heatmap-c2" cx="440" cy="120" r="80" fill="url(#crime-hotspot-2)" style="display: none;"/>
-
-                <!-- Street Grid (Lines) -->
-                <path d="M 50 150 L 550 150" stroke="rgba(108, 99, 255, 0.2)" stroke-width="12" stroke-linecap="round"/>
-                <path d="M 50 300 L 550 300" stroke="rgba(108, 99, 255, 0.2)" stroke-width="12" stroke-linecap="round"/>
-                <path d="M 180 50 L 180 350" stroke="rgba(108, 99, 255, 0.2)" stroke-width="12" stroke-linecap="round"/>
-                <path d="M 380 50 L 380 350" stroke="rgba(108, 99, 255, 0.2)" stroke-width="12" stroke-linecap="round"/>
-
-                <!-- Overlay paths -->
-                <path id="route-path-fastest" d="M 80 150 L 180 150 L 180 300 L 380 300 L 500 300" stroke="#FF9F0A" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: none; filter: drop-shadow(0 0 5px #FF9F0A);"/>
-                <path id="route-path-recommended" d="M 80 150 L 180 150 L 380 150 L 380 300 L 500 300" stroke="#6C63FF" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: none; filter: drop-shadow(0 0 5px var(--primary-purple-glow));"/>
-                <path id="route-path-safest" d="M 80 150 L 80 300 L 180 300 L 380 300 L 380 300 L 500 300" stroke="#00C2A8" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: none; filter: drop-shadow(0 0 5px var(--teal-glow));"/>
-
-                <!-- Police Stations -->
-                <g transform="translate(180, 200)" id="map-pin-police" class="map-interactive-pin">
-                  <circle r="12" fill="rgba(108, 99, 255, 0.2)"/>
-                  <circle r="6" fill="var(--primary-purple)"/>
-                  <title>Colaba Police Patrol Post</title>
-                </g>
-
-                <!-- Hospitals -->
-                <g transform="translate(380, 100)" id="map-pin-hospital" class="map-interactive-pin">
-                  <circle r="12" fill="rgba(0, 194, 168, 0.2)"/>
-                  <circle r="6" fill="var(--teal-safety)"/>
-                  <title>Mumbai Emergency General Hospital</title>
-                </g>
-
-                <!-- User Reported Incidents -->
-                <g transform="translate(240, 160)" id="map-pin-incident" style="display: none;">
-                  <circle r="12" fill="rgba(255, 59, 48, 0.2)"/>
-                  <polygon points="0,-8 7,5 -7,5" fill="var(--danger-red)"/>
-                  <title>Incident reported near crossroads</title>
-                </g>
-
-                <!-- GPS Tracker Node -->
-                <g id="map-gps-user-node" transform="translate(80, 150)">
-                  <circle r="16" fill="rgba(255, 94, 156, 0.3)" class="animate-pulse">
-                    <animate attributeName="r" values="8;18;8" dur="2s" repeatCount="indefinite"/>
-                  </circle>
-                  <circle r="6" fill="var(--accent-pink)"/>
-                  <rect x="-35" y="-30" width="70" height="18" rx="9" fill="var(--surface-color)" stroke="var(--accent-pink)" stroke-width="1.5" />
-                  <text x="0" y="-18" text-anchor="middle" fill="var(--accent-pink)" font-size="10" font-weight="bold">You are here</text>
-                </g>
-
-                <!-- Destination Node -->
-                <g id="map-destination-node" transform="translate(500, 300)">
-                  <circle r="12" fill="rgba(108, 99, 255, 0.2)"/>
-                  <circle r="6" fill="var(--primary-purple)"/>
-                  <rect x="-35" y="-30" width="70" height="18" rx="9" fill="var(--surface-color)" stroke="var(--primary-purple)" stroke-width="1.5" />
-                  <text x="0" y="-18" text-anchor="middle" fill="var(--primary-purple)" font-size="10" font-weight="bold">Your Home</text>
-                </g>
-              </svg>
-              
-              <!-- Floating Filter Controls -->
-              <div class="map-floating-overlay">
-                <div class="glass-panel map-btn-group">
-                  <button class="map-overlay-btn" id="btn-toggle-heatmap" onclick="toggleMapHeatmap()">
-                    <i class="fa-solid fa-fire"></i> Heatmap
-                  </button>
-                  <button class="map-overlay-btn" id="btn-toggle-lighting" onclick="toggleMapLighting()">
-                    <i class="fa-solid fa-lightbulb"></i> Streetlights
-                  </button>
-                </div>
+          <div class="map-view-grid-new">
+            <!-- Location status card -->
+            <div class="glass-panel user-location-card">
+              <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.8rem; margin-bottom: 1.5rem;">
+                <h3 style="font-weight: 800; color: var(--text-primary); margin: 0; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-location-crosshairs"></i> Your Location</h3>
+                <button class="btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: 8px;" onclick="updateNavigationUserLocation()">
+                  <i class="fa-solid fa-rotate"></i> Refresh
+                </button>
               </div>
-              
-              <!-- Map Legends -->
-              <div class="glass-panel map-legend-card">
-                <div class="legend-row">
-                  <div class="legend-color" style="background-color: var(--teal-safety);"></div>
-                  <span>High Security Patrol (Green)</span>
-                </div>
-                <div class="legend-row">
-                  <div class="legend-color" style="background-color: var(--warning-yellow);"></div>
-                  <span>Moderate Risks Zone (Yellow)</span>
-                </div>
-                <div class="legend-row">
-                  <div class="legend-color" style="background-color: var(--danger-red);"></div>
-                  <span>High Risk Alerts (Red Heatmap)</span>
-                </div>
+              <div class="user-current-address-box">
+                <i class="fa-solid fa-map-pin" style="color: var(--accent-pink); font-size: 1.25rem;"></i>
+                <span id="nav-user-address">Loading your exact GPS location...</span>
               </div>
             </div>
-            
-            <!-- Route Navigation & Risk Scores panel -->
-            <div class="glass-panel nav-settings-card">
-              <h3 style="font-weight: 800; border-bottom: 1px solid var(--border-color); padding-bottom: 0.6rem; color: var(--text-primary);">Navigation Planning</h3>
+
+            <!-- Destinations Columns Grid (3 columns) -->
+            <h3 style="font-weight: 800; margin: 1.5rem 0 0.5rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-route"></i> Quick Route Destinations</h3>
+            <div class="destinations-columns-grid">
               
-              <div class="route-selection-box">
-                
-                <!-- Route Option 1 -->
-                <div class="route-option-card" id="route-card-safest" onclick="selectActiveRoute('safest')">
-                  <div class="route-option-left">
-                    <div class="route-dot" style="background-color: var(--teal-safety);"></div>
-                    <div class="route-meta">
-                      <h4>Safest Path</h4>
-                      <p>Via Colaba Security Patrols</p>
-                    </div>
-                  </div>
-                  <div class="route-safety-badge" style="background: rgba(6, 214, 160, 0.15); color: var(--teal-safety);">98% Safe</div>
-                </div>
-
-                <!-- Route Option 2 -->
-                <div class="route-option-card" id="route-card-recommended" onclick="selectActiveRoute('recommended')">
-                  <div class="route-option-left">
-                    <div class="route-dot" style="background-color: var(--primary-purple);"></div>
-                    <div class="route-meta">
-                      <h4>Recommended</h4>
-                      <p>Via well-lit pedestrian road</p>
-                    </div>
-                  </div>
-                  <div class="route-safety-badge" style="background: rgba(230, 57, 70, 0.15); color: var(--primary-purple);">88% Safe</div>
-                </div>
-
-                <!-- Route Option 3 -->
-                <div class="route-option-card" id="route-card-fastest" onclick="selectActiveRoute('fastest')">
-                  <div class="route-option-left">
-                    <div class="route-dot" style="background-color: var(--warning-yellow);"></div>
-                    <div class="route-meta">
-                      <h4>Fastest Route</h4>
-                      <p>Short alleys (Poor lighting)</p>
-                    </div>
-                  </div>
-                  <div class="route-safety-badge" style="background: rgba(217, 4, 41, 0.15); color: var(--danger-red);">62% Risk</div>
-                </div>
-
-              </div>
-              
-              <!-- AI Risk Score Hud -->
-              <div class="glass-panel risk-prediction-hud" style="background: rgba(230, 57, 70, 0.03); border-radius: 12px; margin-top: auto;">
-                <h4 style="font-weight: 850;">Temporal Risk Prediction</h4>
-                <div class="risk-hud-row-1">
-                  <div class="risk-hud-stat">
-                    <h5>Score</h5>
-                    <p id="hud-val-score" style="color: var(--teal-safety);">98</p>
-                  </div>
-                  <div class="risk-hud-stat">
-                    <h5>Crowd</h5>
-                    <p id="hud-val-crowd">High</p>
-                  </div>
-                  <div class="risk-hud-stat">
-                    <h5>Alerts</h5>
-                    <p id="hud-val-alerts" style="color: var(--teal-safety);">0 Active</p>
-                  </div>
+              <!-- Column 1: Home -->
+              <div class="glass-panel destination-column-card" id="dest-card-home">
+                <div class="dest-icon-header"><i class="fa-solid fa-house-chimney"></i></div>
+                <h4 style="margin: 0; font-weight: 900; font-size: 1.1rem;">Home</h4>
+                <div class="dest-content-area" id="dest-content-home">
+                  <!-- Javascript updates either saved address or input forms -->
                 </div>
               </div>
+
+              <!-- Column 2: Work / Study -->
+              <div class="glass-panel destination-column-card" id="dest-card-work">
+                <div class="dest-icon-header"><i class="fa-solid fa-briefcase"></i></div>
+                <h4 style="margin: 0; font-weight: 900; font-size: 1.1rem;">Work / Study</h4>
+                <div class="dest-content-area" id="dest-content-work">
+                  <!-- Javascript updates either saved address or input forms -->
+                </div>
+              </div>
+
+              <!-- Column 3: Friend / Support -->
+              <div class="glass-panel destination-column-card" id="dest-card-friend">
+                <div class="dest-icon-header"><i class="fa-solid fa-user-group"></i></div>
+                <h4 style="margin: 0; font-weight: 900; font-size: 1.1rem;">Friend / Support</h4>
+                <div class="dest-content-area" id="dest-content-friend">
+                  <!-- Javascript updates either saved address or input forms -->
+                </div>
+              </div>
+
             </div>
           </div>
           
@@ -938,9 +811,12 @@
                       <option value="Suspicious Activity">Suspicious Gathering</option>
                     </select>
                   </div>
-                  <div class="report-form-group">
+                  <div class="report-form-group" style="position: relative;">
                     <label for="incident-location">Incident Location / Road</label>
-                    <input type="text" id="incident-location" class="report-input" value="Linking Road Crossroads, Mumbai" required>
+                    <input type="text" id="incident-location" class="report-input" placeholder="e.g. Linking Road Crossroads, Mumbai" required>
+                    <div id="quick-incident-routes" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+                      <!-- Dynamically populated from saved destinations -->
+                    </div>
                   </div>
                 </div>
                 
@@ -1007,7 +883,8 @@
         </div>
 
         <!-- PANEL 5: COMMUNITY SAFETY CIRCLE -->
-        <div class="db-panel" id="db-panel-comm">
+        <div class="db-panel coming-soon" id="db-panel-comm">
+          <span class="coming-soon-badge">Coming Soon</span>
           <div class="db-header">
             <div class="db-header-left">
               <a href="#" class="btn-back-nav" onclick="switchView('landing')" style="margin-bottom: 0.8rem;">

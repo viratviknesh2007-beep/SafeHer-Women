@@ -2518,3 +2518,128 @@ input:checked + .switch-slider:before {
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
+/* Smart Route Navigation Hub styling */
+.map-view-grid-new {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+.user-location-card {
+  padding: 1.5rem;
+  border: 1px solid var(--border-color);
+  background: var(--surface-color);
+}
+.user-current-address-box {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1rem;
+  background: rgba(230, 57, 70, 0.05);
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  border: 1px dashed var(--border-color);
+}
+.destinations-columns-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+}
+@media (max-width: 768px) {
+  .destinations-columns-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.destination-column-card {
+  padding: 1.8rem;
+  border: 1px solid var(--border-color);
+  background: var(--surface-color);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  transition: var(--transition-smooth);
+}
+.destination-column-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px var(--accent-pink-glow);
+}
+.dest-icon-header {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-purple-glow), var(--accent-pink-glow));
+  color: var(--accent-pink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  border: 1.5px solid var(--border-color);
+}
+.dest-content-area {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  flex-grow: 1;
+}
+.dest-input {
+  width: 100%;
+  padding: 0.6rem;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-color);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-align: center;
+}
+.dest-input:focus {
+  outline: none;
+  border-color: var(--accent-pink);
+}
+.dest-address-text {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 700;
+  word-break: break-word;
+  line-height: 1.4;
+  min-height: 2.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dest-btn-group {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: auto;
+}
+
+/* Incident Route Badges */
+.route-badge {
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  background: rgba(230, 57, 70, 0.1);
+  border: 1px solid var(--border-color);
+  color: var(--primary-purple);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+.route-badge:hover {
+  background: var(--primary-purple);
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* Disabled Sidebar Safety Circle tab */
+#sidebar-tab-comm {
+  opacity: 0.6;
+}
+
+
