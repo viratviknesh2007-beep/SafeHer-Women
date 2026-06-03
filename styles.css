@@ -1798,8 +1798,8 @@ input:checked + .switch-slider:before {
 
 /* Incident Forms */
 .report-form-grid {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 2.5rem;
 }
 
