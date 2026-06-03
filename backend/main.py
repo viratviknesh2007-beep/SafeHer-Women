@@ -283,11 +283,14 @@ async def chat_with_siri(request: schemas.ChatRequest):
             response = model.generate_content(prompt)
             response_text = response.text
         except Exception as e:
-            # Fallback to local rule engine if API call fails
-            response_text = f"Error querying Gemini API: {str(e)}"
-            gemini_key = None
-
-    if not gemini_key:
+            # Print error to logs and return the API error directly so the user knows what failed
+            err_msg = f"Error querying Gemini API: {str(e)}"
+            print(err_msg)
+            response_text = err_msg
+    else:
+        # Log a warning to Vercel console logs
+        print("WARNING: GEMINI_API_KEY environment variable is not set.")
+        
         # Local Smart Sentiment Rule Engine
         if is_distressed:
             response_text = (
