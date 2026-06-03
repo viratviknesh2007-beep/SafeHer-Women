@@ -269,10 +269,9 @@ async def chat_with_siri(request: schemas.ChatRequest):
     
     if gemini_key:
         try:
-            import google.generativeai as genai
-            print(f"DEBUG: google-generativeai SDK Version = {genai.__version__}")
-            genai.configure(api_key=gemini_key)
-            model = genai.GenerativeModel('gemini-1.5-flash')
+            from google import genai
+            print("DEBUG: Initializing new google-genai Client")
+            client = genai.Client(api_key=gemini_key)
             
             system_instruction = (
                 "You are Siri, an empathetic and intelligent AI-powered safety voice assistant for the 'SafeHer' app. "
@@ -281,7 +280,10 @@ async def chat_with_siri(request: schemas.ChatRequest):
             )
             
             prompt = f"{system_instruction}\n\nUser says: {user_msg}"
-            response = model.generate_content(prompt)
+            response = client.models.generate_content(
+                model='gemini-1.5-flash',
+                contents=prompt
+            )
             response_text = response.text
         except Exception as e:
             # Print error to logs and return the API error directly so the user knows what failed
