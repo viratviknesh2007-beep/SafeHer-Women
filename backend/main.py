@@ -8,6 +8,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
+import sys
+
+# Add the directory containing this file to the Python path
+BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
+if BACKEND_DIR not in sys.path:
+    sys.path.insert(0, BACKEND_DIR)
 
 from database import Base, engine, get_db, SessionLocal
 import models
@@ -83,8 +89,16 @@ app.add_middleware(
 # Directories setup
 BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(BACKEND_DIR)
-UPLOAD_DIR = os.path.join(BACKEND_DIR, "uploads")
-os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+if os.environ.get("VERCEL"):
+    UPLOAD_DIR = "/tmp/uploads"
+else:
+    UPLOAD_DIR = os.path.join(BACKEND_DIR, "uploads")
+
+try:
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+except Exception as e:
+    print(f"Warning: Could not create upload directory: {e}")
 
 # Mount uploads directory to serve static file uploads
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
