@@ -64,10 +64,15 @@
           AI-powered safety assistance, emergency SOS support, safe route planning, and community-driven social impact for women across India.
         </p>
         
-        <!-- Important Pink voice assistant button -->
-        <button class="btn-hey-safeher" id="btn-voice-assistant-hey" onclick="activateVoiceAssistantHey()">
-          <i class="fa-solid fa-microphone"></i> Just say "Hey SafeHer"
-        </button>
+        <!-- Swipe to Leave a Message slider -->
+        <div class="swipe-slider-container" id="voice-swipe-slider">
+          <div class="swipe-track">
+            <div class="swipe-handle" id="swipe-handle">
+              <i class="fa-solid fa-microphone"></i>
+            </div>
+            <span class="swipe-text">Swipe to Leave a Message</span>
+          </div>
+        </div>
 
         <div class="hero-actions" style="margin-top: 0.5rem;">
           <a href="#" class="btn-danger" onclick="switchView('dashboard', 'sos')">
@@ -1014,7 +1019,6 @@
                     <label for="checkin-contact-select">Select Alert Recipient</label>
                     <select id="checkin-contact-select" class="report-input">
                       <option value="Family contacts">Family Contacts Group</option>
-                      <option value="Sneha (Best Friend)">Sneha (Best Friend)</option>
                       <option value="Mumbai Police Desk">Colaba Police Desk</option>
                     </select>
                   </div>
@@ -1068,30 +1072,6 @@
           </div>
           
           <div class="contacts-grid" id="contacts-grid-box">
-            <div class="glass-panel contact-card">
-              <div class="contact-left">
-                <div class="contact-avatar"><i class="fa-solid fa-house-chimney-user"></i></div>
-                <div class="contact-meta">
-                  <h4>Ananya (Sister)</h4>
-                  <p>Family Contact | Primary Alert</p>
-                  <span style="font-size: 0.8rem; color: var(--accent-pink); font-weight: 800;">+91 98765 43210</span>
-                </div>
-              </div>
-              <button class="contact-call-btn" onclick="callContactMock('Ananya')"><i class="fa-solid fa-phone"></i></button>
-            </div>
-
-            <div class="glass-panel contact-card">
-              <div class="contact-left">
-                <div class="contact-avatar"><i class="fa-solid fa-heart"></i></div>
-                <div class="contact-meta">
-                  <h4>Sneha (Best Friend)</h4>
-                  <p>Friend Contact | Back-up</p>
-                  <span style="font-size: 0.8rem; color: var(--accent-pink); font-weight: 800;">+91 88888 77777</span>
-                </div>
-              </div>
-              <button class="contact-call-btn" onclick="callContactMock('Sneha')"><i class="fa-solid fa-phone"></i></button>
-            </div>
-
             <div class="glass-panel contact-card authority">
               <div class="contact-left">
                 <div class="contact-avatar"><i class="fa-solid fa-building-shield"></i></div>

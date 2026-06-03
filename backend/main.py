@@ -25,11 +25,15 @@ Base.metadata.create_all(bind=engine)
 def seed_db():
     db = SessionLocal()
     try:
+        # Delete old mock/personal contacts if they exist to keep only helpline numbers
+        db.query(models.Contact).filter(models.Contact.relation != "Support Center").delete(synchronize_session=False)
+        db.commit()
+        
         # Seed default contacts
-        if db.query(models.Contact).count() == 0:
+        if db.query(models.Contact).count() == 0 or db.query(models.Contact).filter(models.Contact.relation == "Support Center").count() == 0:
+            # Clear all and reseed only support contacts
+            db.query(models.Contact).delete()
             contacts = [
-                models.Contact(name="Ananya (Sister)", phone="+91 98765 43210", relation="Family Contact"),
-                models.Contact(name="Sneha (Best Friend)", phone="+91 88888 77777", relation="Friend Contact"),
                 models.Contact(name="Women's Helpline (Govt)", phone="Dial 1091", relation="Support Center"),
                 models.Contact(name="Mumbai Police Control", phone="Dial 100 / 112", relation="Support Center")
             ]
@@ -267,6 +271,17 @@ async def chat_with_siri(request: schemas.ChatRequest):
 
     if is_distressed:
         emotion_detected = "Distress Sentiments Detected / Threat Level High"
+        response_text = (
+            "🚨 <strong>No Problem - Be Calm</strong><br>"
+            "1. Dial the national emergency helpline: <strong>112</strong> or Women helpline: <strong>1091</strong> immediately.<br>"
+            "2. Click the emergency <strong>SOS panic button</strong> now to alert your contacts.<br>"
+            "3. The nearest police station is <strong>Mumbai Police Station</strong> (150m away). Tap Smart Route Map to navigate."
+        )
+        return schemas.ChatResponse(
+            response=response_text,
+            emotion_detected=emotion_detected,
+            is_distressed=True
+        )
     
     if openai_key:
         try:
@@ -327,10 +342,10 @@ async def chat_with_siri(request: schemas.ChatRequest):
         # Local Smart Sentiment Rule Engine
         if is_distressed:
             response_text = (
-                "🚨 <strong>[SIRI DISTRESS DETECTION ACTIVE]</strong> Priya, I sense a high-concern danger situation in your message. Immediate escape routes:<br>"
-                "1. Turn into the nearest well-lit public space or store corridor.<br>"
-                "2. Click the emergency <strong>SOS panic button</strong> now.<br>"
-                "3. I have identified a <strong>Colaba Police Patrol Box</strong> 180m away. Tap Smart Route Map to navigate there instantly."
+                "🚨 <strong>No Problem - Be Calm</strong><br>"
+                "1. Dial the national emergency helpline: <strong>112</strong> or Women helpline: <strong>1091</strong> immediately.<br>"
+                "2. Click the emergency <strong>SOS panic button</strong> now to alert your contacts.<br>"
+                "3. The nearest police station is <strong>Mumbai Police Station</strong> (150m away). Tap Smart Route Map to navigate."
             )
         else:
             msg_lower = user_msg.lower()

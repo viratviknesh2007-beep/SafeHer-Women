@@ -94,7 +94,7 @@ p, span, li, label, select, input, textarea {
   background-color: var(--accent-pink);
   position: fixed;
   pointer-events: none;
-  z-index: 999999;
+  z-index: 2147483647; /* Highest z-index to stay visible over modals */
   transform: translate(-50%, -50%) rotate(-45deg);
   transition: background-color 0.3s ease, border-color 0.3s ease;
   box-shadow: 0 4px 10px var(--accent-pink-glow);
@@ -130,7 +130,7 @@ p, span, li, label, select, input, textarea {
   border-radius: 50%;
   position: fixed;
   pointer-events: none;
-  z-index: 999998;
+  z-index: 2147483646; /* One below the heart itself */
   transform: translate(-50%, -50%);
   transition: transform 0.15s cubic-bezier(0.18, 0.89, 0.32, 1.28), border-color 0.3s ease;
   box-shadow: 0 0 15px var(--primary-purple-glow);
@@ -2640,6 +2640,75 @@ input:checked + .switch-slider:before {
 /* Disabled Sidebar Safety Circle tab */
 #sidebar-tab-comm {
   opacity: 0.6;
+}
+
+/* Swipe to Leave a Message Slider */
+.swipe-slider-container {
+  width: 320px;
+  height: 56px;
+  background: linear-gradient(135deg, rgba(255, 94, 156, 0.1), rgba(230, 57, 70, 0.15));
+  border: 1.5px solid var(--border-color);
+  border-radius: 28px;
+  position: relative;
+  overflow: hidden;
+  margin-top: 1rem;
+  box-shadow: var(--glass-shadow);
+}
+.swipe-track {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.swipe-handle {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, var(--accent-pink), var(--primary-purple));
+  border-radius: 50%;
+  position: absolute;
+  left: 3px;
+  top: 1.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.2rem;
+  box-shadow: 0 4px 10px var(--accent-pink-glow);
+  z-index: 10;
+  transition: transform 0.1s ease;
+}
+.swipe-text {
+  font-size: 0.95rem;
+  font-weight: 800;
+  background: linear-gradient(90deg, var(--text-primary), var(--accent-pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  pointer-events: none;
+  user-select: none;
+  animation: swipeShimmer 2.5s infinite linear;
+}
+@keyframes swipeShimmer {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+/* Allow text input carets to be visible on desktop input fields and select options */
+input, textarea, select, option {
+  cursor: auto !important;
+}
+
+/* Mobile device touch cursors overrides */
+body.mobile-device,
+body.mobile-device * {
+  cursor: auto !important;
+}
+body.mobile-device .custom-cursor,
+body.mobile-device .custom-cursor-glow,
+body.mobile-device .cursor-particle {
+  display: none !important;
 }
 
 

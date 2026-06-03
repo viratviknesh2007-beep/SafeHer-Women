@@ -14,49 +14,82 @@ const cursor = document.getElementById('custom-cursor');
 const cursorGlow = document.getElementById('custom-cursor-glow');
 const sparkles = ['❤', '✦', '🌸', '✨', '♀', '💪'];
 
-document.addEventListener('mousemove', (e) => {
-  const x = e.clientX;
-  const y = e.clientY;
-  
-  // Track cursor position
-  cursor.style.left = `${x}px`;
-  cursor.style.top = `${y}px`;
-  
-  cursorGlow.animate({
-    left: `${x}px`,
-    top: `${y}px`
-  }, { duration: 150, fill: 'forwards' });
-  
-  if (Math.random() < 0.1) {
-    createCursorParticle(x, y);
-  }
-});
+const isMobileDevice = window.matchMedia("(max-width: 768px)").matches || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+if (isMobileDevice) {
+  document.body.classList.add('mobile-device');
+  if (cursor) cursor.style.display = 'none';
+  if (cursorGlow) cursorGlow.style.display = 'none';
+}
 
-// Click Bump scaling animation toggles
-document.addEventListener('mousedown', () => {
-  cursor.classList.add('click-bump');
-});
-
-document.addEventListener('mouseup', () => {
-  setTimeout(() => {
-    cursor.classList.remove('click-bump');
-  }, 300);
-});
+if (!isMobileDevice) {
+  document.addEventListener('mousemove', (e) => {
+    const x = e.clientX;
+    const y = e.clientY;
+    
+    // Track cursor position
+    if (cursor) {
+      cursor.style.left = `${x}px`;
+      cursor.style.top = `${y}px`;
+    }
+    
+    if (cursorGlow) {
+      cursorGlow.animate({
+        left: `${x}px`,
+        top: `${y}px`
+      }, { duration: 150, fill: 'forwards' });
+    }
+    
+    if (Math.random() < 0.1) {
+      createCursorParticle(x, y);
+    }
+  });
+  
+  // Click Bump scaling animation toggles
+  document.addEventListener('mousedown', () => {
+    if (cursor) cursor.classList.add('click-bump');
+  });
+  
+  document.addEventListener('mouseup', () => {
+    if (cursor) {
+      setTimeout(() => {
+        cursor.classList.remove('click-bump');
+      }, 300);
+    }
+  });
+}
 
 // Pulse Heartbeat Hover Effect on Links & Buttons
 function bindHoverInteractions() {
-  const hoverables = document.querySelectorAll('a, button, select, input, textarea, .route-option-card, .sos-panic-btn, .carousel-dot, .btn-wearable-pair, .btn-ask-help-crowd, .btn-hey-safeher');
+  if (isMobileDevice) return;
+  const hoverables = document.querySelectorAll('a, button, .route-option-card, .sos-panic-btn, .carousel-dot, .btn-wearable-pair, .btn-ask-help-crowd, .btn-hey-safeher');
   hoverables.forEach(item => {
     item.addEventListener('mouseenter', () => {
-      cursor.classList.add('pulsing');
-      cursorGlow.style.transform = 'translate(-50%, -50%) scale(1.5)';
-      cursorGlow.style.borderColor = 'var(--primary-purple)';
+      if (cursor) cursor.classList.add('pulsing');
+      if (cursorGlow) {
+        cursorGlow.style.transform = 'translate(-50%, -50%) scale(1.5)';
+        cursorGlow.style.borderColor = 'var(--primary-purple)';
+      }
     });
     
     item.addEventListener('mouseleave', () => {
-      cursor.classList.remove('pulsing');
-      cursorGlow.style.transform = 'translate(-50%, -50%) scale(1)';
-      cursorGlow.style.borderColor = 'var(--accent-pink)';
+      if (cursor) cursor.classList.remove('pulsing');
+      if (cursorGlow) {
+        cursorGlow.style.transform = 'translate(-50%, -50%) scale(1)';
+        cursorGlow.style.borderColor = 'var(--accent-pink)';
+      }
+    });
+  });
+
+  // Hide custom cursor on text fields and selects to let system cursor take over cleanly
+  const textInputs = document.querySelectorAll('input, textarea, select');
+  textInputs.forEach(item => {
+    item.addEventListener('mouseenter', () => {
+      if (cursor) cursor.style.opacity = '0';
+      if (cursorGlow) cursorGlow.style.opacity = '0';
+    });
+    item.addEventListener('mouseleave', () => {
+      if (cursor) cursor.style.opacity = '1';
+      if (cursorGlow) cursorGlow.style.opacity = '1';
     });
   });
 }
@@ -64,6 +97,7 @@ bindHoverInteractions();
 
 // Particle Generator
 function createCursorParticle(x, y) {
+  if (isMobileDevice) return;
   const particle = document.createElement('span');
   particle.className = 'cursor-particle';
   particle.textContent = sparkles[Math.floor(Math.random() * sparkles.length)];
@@ -78,13 +112,16 @@ function createCursorParticle(x, y) {
 }
 
 // Click ripple burst
-document.addEventListener('click', (e) => {
-  for (let i = 0; i < 6; i++) {
-    createBurstParticle(e.clientX, e.clientY);
-  }
-});
+if (!isMobileDevice) {
+  document.addEventListener('click', (e) => {
+    for (let i = 0; i < 6; i++) {
+      createBurstParticle(e.clientX, e.clientY);
+    }
+  });
+}
 
 function createBurstParticle(x, y) {
+  if (isMobileDevice) return;
   const particle = document.createElement('span');
   particle.className = 'cursor-particle';
   particle.textContent = sparkles[Math.floor(Math.random() * sparkles.length)];
@@ -468,17 +505,25 @@ function dispatchWhatsAppLocation() {
   const familyFriendContacts = registeredContacts.filter(c => c.relation !== 'Support Center');
   
   if (familyFriendContacts.length > 0) {
-    familyFriendContacts.forEach((contact, idx) => {
+    // Open subsequent contacts in new tabs
+    for (let i = 1; i < familyFriendContacts.length; i++) {
+      const contact = familyFriendContacts[i];
       const phone = contact.phone.replace(/[^0-9+]/g, '');
       const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
       setTimeout(() => {
         window.open(url, '_blank');
-      }, idx * 600);
-    });
+      }, i * 600);
+    }
+    
+    // Redirect current window for the first contact (bypasses browser popup blocker)
+    const firstContact = familyFriendContacts[0];
+    const firstPhone = firstContact.phone.replace(/[^0-9+]/g, '');
+    const firstUrl = `https://api.whatsapp.com/send?phone=${firstPhone}&text=${encodeURIComponent(message)}`;
+    window.location.href = firstUrl;
   } else {
-    // Fallback: Open general WhatsApp share
+    // Fallback: Open general WhatsApp share in current window
     const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
-    window.open(url, '_blank');
+    window.location.href = url;
   }
 }
 
@@ -640,6 +685,24 @@ async function generateSiriResponse(userInput, isDistressed) {
     });
     if (res.ok) {
       const data = await res.json();
+      
+      if (data.is_distressed) {
+        let policeText = "Mumbai Police Station (150m away)";
+        if (userLat !== null && userLng !== null) {
+          try {
+            const station = await getNearestPoliceStation(userLat, userLng);
+            policeText = `${station.name} (${station.distance}m away)`;
+          } catch (e) {
+            console.error(e);
+          }
+        }
+        
+        data.response = `🚨 <strong>No Problem - Be Calm</strong><br>` +
+          `1. Dial the national emergency helpline: <strong>112</strong> or Women helpline: <strong>1091</strong> immediately.<br>` +
+          `2. Click the emergency <button class="btn-danger" style="padding:0.3rem 0.6rem; font-size:0.75rem; border-radius:6px; font-weight:800; cursor:pointer;" onclick="switchDashboardTab('sos')">SOS panic button</button> now to alert your contacts.<br>` +
+          `3. The nearest police station is <strong>${policeText}</strong>. Tap Smart Route Map to navigate.`;
+      }
+      
       appendChatBubble(data.response, 'ai', data.emotion_detected);
       if (data.is_distressed) {
         switchDashboardTab('sos');
@@ -651,10 +714,21 @@ async function generateSiriResponse(userInput, isDistressed) {
   } catch (err) {
     console.error("Failed to generate Siri response:", err);
     if (isDistressed) {
+      let policeText = "Mumbai Police Station (150m away)";
+      if (userLat !== null && userLng !== null) {
+        try {
+          const station = await getNearestPoliceStation(userLat, userLng);
+          policeText = `${station.name} (${station.distance}m away)`;
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
       appendChatBubble(
-        `🚨 <strong>[SIRI DISTRESS DETECTION ACTIVE]</strong> Priya, I sense a high-concern danger situation. Immediate escape routes:<br>
-         1. Turn into the nearest well-lit public space or store corridor.<br>
-         2. Click the emergency <button class="btn-danger" style="padding:0.3rem 0.6rem; font-size:0.75rem; border-radius:6px;" onclick="switchDashboardTab('sos')">SOS panic button</button> now.`,
+        `🚨 <strong>No Problem - Be Calm</strong><br>` +
+        `1. Dial the national emergency helpline: <strong>112</strong> or Women helpline: <strong>1091</strong> immediately.<br>` +
+        `2. Click the emergency <button class="btn-danger" style="padding:0.3rem 0.6rem; font-size:0.75rem; border-radius:6px; font-weight:800; cursor:pointer;" onclick="switchDashboardTab('sos')">SOS panic button</button> now to alert your contacts.<br>` +
+        `3. The nearest police station is <strong>${policeText}</strong>. Tap Smart Route Map to navigate.`,
         'ai',
         'Distress Sentiments Detected / Threat Level High'
       );
@@ -1097,14 +1171,45 @@ function startVoiceRecorderSim() {
       activeVoiceIdx++;
     } else {
       clearInterval(voiceRecInterval);
+      stopVoiceRecorderSim(); // Automatically stop and send when transcription completes
     }
   }, 1800);
 }
 
-function stopVoiceRecorderSim() {
+async function stopVoiceRecorderSim() {
   clearInterval(voiceRecInterval);
   voiceRecModal.style.display = 'none';
-  alert("🎤 Voice Message recorded successfully! Dispatching coordinates and transcribed audio clip to Ananya (Sister).");
+  
+  let mapsUrl = "";
+  let address = "Dadar Central Market, Mumbai";
+  if (userLat !== null && userLng !== null) {
+    mapsUrl = `https://www.google.com/maps?q=${userLat},${userLng}`;
+    address = await getAddressFromCoords(userLat, userLng);
+  }
+  
+  const transcriptText = voiceTranscriptText.textContent;
+  const message = `URGENT Voice Dispatch: "${transcriptText}". My location: ${address}${mapsUrl ? ' - ' + mapsUrl : ''}`;
+  
+  const familyFriendContacts = registeredContacts.filter(c => c.relation !== 'Support Center');
+  
+  if (familyFriendContacts.length > 0) {
+    // Open subsequent contacts in new tabs immediately
+    for (let i = 1; i < familyFriendContacts.length; i++) {
+      const contact = familyFriendContacts[i];
+      const phone = contact.phone.replace(/[^0-9+]/g, '');
+      const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank');
+    }
+    
+    // Redirect current window to the first contact
+    const firstContact = familyFriendContacts[0];
+    const firstPhone = firstContact.phone.replace(/[^0-9+]/g, '');
+    const firstUrl = `https://api.whatsapp.com/send?phone=${firstPhone}&text=${encodeURIComponent(message)}`;
+    window.location.href = firstUrl;
+  } else {
+    const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+    window.location.href = url;
+  }
 }
 
 // 2. "Smart Wearable Integration" Pairing simulator
@@ -1577,6 +1682,118 @@ function formatTimeAgo(date) {
   return date.toLocaleDateString();
 }
 
+// Helper to calculate distance between coordinates in meters (Haversine formula)
+function calculateDistance(lat1, lon1, lat2, lon2) {
+  const R = 6371e3; // metres
+  const φ1 = lat1 * Math.PI/180;
+  const φ2 = lat2 * Math.PI/180;
+  const Δφ = (lat2-lat1) * Math.PI/180;
+  const Δλ = (lon2-lon1) * Math.PI/180;
+
+  const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+            Math.cos(φ1) * Math.cos(φ2) *
+            Math.sin(Δλ/2) * Math.sin(Δλ/2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  return R * c;
+}
+
+// Fetch the nearest police station utilizing Nominatim search endpoint
+async function getNearestPoliceStation(lat, lng) {
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=police&lat=${lat}&lon=${lng}&limit=1`, {
+      headers: {
+        'Accept-Language': 'en',
+        'User-Agent': 'SafeHer-WomenSafety-App'
+      }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.length > 0) {
+        const station = data[0];
+        const name = station.display_name.split(',')[0];
+        const dist = calculateDistance(lat, lng, parseFloat(station.lat), parseFloat(station.lon));
+        return { name, distance: Math.round(dist) };
+      }
+    }
+  } catch (e) {
+    console.error("Failed to query nearest police station:", e);
+  }
+  return { name: "Mumbai Police Station", distance: 150 };
+}
+
+// Initializer for the AI Risk Predictor landing card with geocoding address
+function initLandingPredictorCoordinates() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        userLat = position.coords.latitude;
+        userLng = position.coords.longitude;
+        const address = await getAddressFromCoords(userLat, userLng);
+        const locLblVal = document.getElementById('lbl-val-loc');
+        if (locLblVal) {
+          locLabels[0] = address; // Override default "Daylight" with actual address
+          locLblVal.textContent = address;
+        }
+        updateLandingPrediction();
+      }
+    );
+  }
+}
+
+// Swipe to Leave a Message logic
+const swipeHandle = document.getElementById('swipe-handle');
+const swipeContainer = document.getElementById('voice-swipe-slider');
+
+if (swipeHandle && swipeContainer) {
+  let isDragging = false;
+  let startX = 0;
+  let maxSwipe = 264; // default safety backup
+
+  const onDragStart = (e) => {
+    isDragging = true;
+    startX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+    swipeHandle.style.transition = 'none';
+    maxSwipe = swipeContainer.clientWidth - swipeHandle.clientWidth - 6;
+    if (maxSwipe <= 0) maxSwipe = 264;
+  };
+
+  const onDragMove = (e) => {
+    if (!isDragging) return;
+    const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+    let deltaX = clientX - startX;
+    
+    if (deltaX < 0) deltaX = 0;
+    if (deltaX > maxSwipe) deltaX = maxSwipe;
+    
+    swipeHandle.style.transform = `translateX(${deltaX}px)`;
+  };
+
+  const onDragEnd = () => {
+    if (!isDragging) return;
+    isDragging = false;
+    swipeHandle.style.transition = 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
+    
+    const currentTranslate = parseFloat(swipeHandle.style.transform.replace(/[^0-9.]/g, '')) || 0;
+    if (currentTranslate >= maxSwipe * 0.8) {
+      swipeHandle.style.transform = `translateX(${maxSwipe}px)`;
+      setTimeout(() => {
+        swipeHandle.style.transform = 'translateX(0px)';
+        startVoiceRecorderSim();
+      }, 300);
+    } else {
+      swipeHandle.style.transform = 'translateX(0px)';
+    }
+  };
+
+  swipeHandle.addEventListener('mousedown', onDragStart);
+  window.addEventListener('mousemove', onDragMove);
+  window.addEventListener('mouseup', onDragEnd);
+
+  swipeHandle.addEventListener('touchstart', onDragStart);
+  window.addEventListener('touchmove', onDragMove);
+  window.addEventListener('touchend', onDragEnd);
+}
+
 // Initial API Load calls on script finish execution
 loadReviews();
 loadContacts();
@@ -1584,3 +1801,4 @@ loadIncidents();
 updateNavigationUserLocation();
 initDestinationsHub();
 updateIncidentFormRoutes();
+initLandingPredictorCoordinates();
