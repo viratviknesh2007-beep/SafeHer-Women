@@ -542,7 +542,7 @@
           </li>
           <li>
             <a href="#" class="sidebar-link" id="sidebar-tab-comm" onclick="switchDashboardTab('comm')">
-              <i class="fa-solid fa-users"></i> <span>Safety Circle</span>
+              <i class="fa-solid fa-users"></i> <span>Safety Circle (Coming Soon)</span>
             </a>
           </li>
           <li>
@@ -1135,10 +1135,16 @@
     <p style="color: var(--text-secondary); font-size: 0.95rem;">
       Your emergency location <strong id="modal-val-gps">Gateway of India (120m away)</strong> has been captured.
     </p>
+
+    <!-- WhatsApp Location Dispatch Button -->
+    <button class="btn-primary" style="width: 100%; padding: 1rem; font-size: 1rem; background: linear-gradient(135deg, #25D366, #128C7E); box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4); justify-content: center; margin-bottom: 0.8rem;" onclick="dispatchWhatsAppLocation()">
+      <i class="fa-brands fa-whatsapp" style="font-size: 1.25rem;"></i> Send Location on WhatsApp
+    </button>
+
     <div class="glass-panel" style="padding: 1rem; background: rgba(255, 59, 48, 0.05); border-color: rgba(255, 59, 48, 0.2); text-align: left;">
-      <h4 style="font-weight: 800; margin-bottom: 0.3rem;"><i class="fa-solid fa-square-phone"></i> Instant Helpline Calling:</h4>
+      <h4 style="font-weight: 800; margin-bottom: 0.3rem;"><i class="fa-solid fa-square-phone"></i> Emergency Helplines:</h4>
       <p style="font-size: 0.85rem; color: var(--text-secondary);">
-        Please use the helpline options below to make an emergency call immediately, or tap the WhatsApp prompt to share your live GPS location.
+        Select a helpline to make an emergency call instantly:
       </p>
     </div>
     <div style="display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1rem; width: 100%;">

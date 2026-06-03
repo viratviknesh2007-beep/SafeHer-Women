@@ -362,14 +362,6 @@ async function getAddressFromCoords(lat, lng) {
 }
 
 function triggerSOSCoreSystem() {
-  let contactPhone = "";
-  if (registeredContacts && registeredContacts.length > 0) {
-    const familyFriend = registeredContacts.find(c => c.relation !== 'Support Center');
-    if (familyFriend) {
-      contactPhone = familyFriend.phone.replace(/[^0-9+]/g, '');
-    }
-  }
-
   const sirenChecked = document.getElementById('check-siren-trigger').checked;
   if (sirenChecked) {
     startSirenSound();
@@ -386,39 +378,58 @@ function triggerSOSCoreSystem() {
       async (position) => {
         userLat = position.coords.latitude;
         userLng = position.coords.longitude;
-        const mapsUrl = `https://www.google.com/maps?q=${userLat},${userLng}`;
         
         // Get reverse geocoded address
         const address = await getAddressFromCoords(userLat, userLng);
-        const text = `URGENT: SafeHer SOS Alert! I feel unsafe. Track my location here: ${mapsUrl}`;
         
         document.getElementById('modal-val-gps').textContent = address;
         document.getElementById('sos-coord-val').textContent = address;
         
         sosModal.style.display = 'flex';
-        sendWhatsAppAlert(contactPhone, text);
       },
       (error) => {
         console.warn("Geolocation failed, using landmark backup:", error);
         const currentLandmark = landmarks[activeLandmarkIdx];
-        const text = `URGENT: SafeHer SOS Alert! I feel unsafe near ${currentLandmark}.`;
         
         document.getElementById('modal-val-gps').textContent = currentLandmark;
         document.getElementById('sos-coord-val').textContent = currentLandmark;
         
         sosModal.style.display = 'flex';
-        sendWhatsAppAlert(contactPhone, text);
       }
     );
   } else {
     const currentLandmark = landmarks[activeLandmarkIdx];
-    const text = `URGENT: SafeHer SOS Alert! I feel unsafe near ${currentLandmark}.`;
     
     document.getElementById('modal-val-gps').textContent = currentLandmark;
     document.getElementById('sos-coord-val').textContent = currentLandmark;
     
     sosModal.style.display = 'flex';
-    sendWhatsAppAlert(contactPhone, text);
+  }
+}
+
+function dispatchWhatsAppLocation() {
+  const currentGps = document.getElementById('modal-val-gps').textContent;
+  let mapsUrl = "";
+  if (userLat !== null && userLng !== null) {
+    mapsUrl = `https://www.google.com/maps?q=${userLat},${userLng}`;
+  }
+  const message = `URGENT: SafeHer SOS Alert! I feel unsafe. My current location is: ${currentGps}${mapsUrl ? ' - ' + mapsUrl : ''}`;
+  
+  // Filter for family and friend contacts (exclude Support helplines)
+  const familyFriendContacts = registeredContacts.filter(c => c.relation !== 'Support Center');
+  
+  if (familyFriendContacts.length > 0) {
+    familyFriendContacts.forEach((contact, idx) => {
+      const phone = contact.phone.replace(/[^0-9+]/g, '');
+      const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
+      setTimeout(() => {
+        window.open(url, '_blank');
+      }, idx * 600);
+    });
+  } else {
+    // Fallback: Open general WhatsApp share
+    const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank');
   }
 }
 
