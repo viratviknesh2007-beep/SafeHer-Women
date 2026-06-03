@@ -1609,6 +1609,12 @@ async function loadContacts() {
     const res = await fetch('/api/contacts');
     const contacts = await res.json();
     registeredContacts = contacts; // Save globally for SOS WhatsApp dispatch
+    
+    const statsContactsCount = document.getElementById('stats-contacts-count');
+    if (statsContactsCount) {
+      statsContactsCount.textContent = contacts.length;
+    }
+    
     const contactsGrid = document.getElementById('contacts-grid-box');
     const selector = document.getElementById('checkin-contact-select');
     if (!contactsGrid) return;
@@ -1674,18 +1680,31 @@ async function deleteContact(id) {
 
 async function loadIncidents() {
   try {
-    let url = '/api/incidents';
-    const userAddressEl = document.getElementById('nav-user-address');
-    if (userAddressEl && userAddressEl.textContent && !userAddressEl.textContent.startsWith("Locating") && !userAddressEl.textContent.startsWith("Could not")) {
-      url += '?location=' + encodeURIComponent(userAddressEl.textContent.trim());
-    }
-    const res = await fetch(url);
+    const res = await fetch('/api/incidents');
     const incidents = await res.json();
     const list = document.querySelector('.recent-reports-panel');
     if (!list) return;
     
-    // Clear reports list
-    list.innerHTML = '<h3 style="font-weight: 800; margin-bottom: 1rem;">Recent Regional Logs</h3>';
+    // Clear reports list and add header with delete icon
+    list.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; width: 100%;">
+        <h3 style="font-weight: 800; margin: 0;">Recent Indian Alert Feed</h3>
+        <button onclick="clearAllIncidents()" style="background: none; border: none; color: var(--danger-red); cursor: pointer; font-size: 1.15rem; display: flex; align-items: center; justify-content: center; padding: 0.3rem;" title="Clear Alert Feed">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+      </div>
+    `;
+    
+    if (incidents.length === 0) {
+      const emptyMsg = document.createElement('div');
+      emptyMsg.className = 'glass-panel';
+      emptyMsg.style.padding = '1.5rem';
+      emptyMsg.style.textAlign = 'center';
+      emptyMsg.style.color = 'var(--text-muted)';
+      emptyMsg.textContent = 'No active alerts in the last 15 minutes.';
+      list.appendChild(emptyMsg);
+      return;
+    }
     
     incidents.forEach((inc, idx) => {
       const card = document.createElement('div');
@@ -1723,6 +1742,20 @@ async function loadIncidents() {
     bindHoverInteractions();
   } catch (err) {
     console.error("Failed to load incidents:", err);
+  }
+}
+
+async function clearAllIncidents() {
+  if (!confirm("Are you sure you want to clear the alert feed? This will delete all logged incidents.")) return;
+  try {
+    const res = await fetch('/api/incidents', { method: 'DELETE' });
+    if (res.ok) {
+      await loadIncidents();
+    } else {
+      alert("Failed to clear incidents.");
+    }
+  } catch (err) {
+    console.error("Failed to clear incidents:", err);
   }
 }
 
