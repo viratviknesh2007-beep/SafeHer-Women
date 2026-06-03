@@ -259,7 +259,8 @@ async def chat_with_siri(request: schemas.ChatRequest):
     user_msg = request.message
     is_distressed = bool(DISTRESS_REGEX.search(user_msg))
     
-    # Check if Gemini API key is available
+    # Check if API keys are available
+    openai_key = os.environ.get("OPENAI_API_KEY")
     gemini_key = os.environ.get("GEMINI_API_KEY")
     response_text = ""
     emotion_detected = None
@@ -267,7 +268,34 @@ async def chat_with_siri(request: schemas.ChatRequest):
     if is_distressed:
         emotion_detected = "Distress Sentiments Detected / Threat Level High"
     
-    if gemini_key:
+    if openai_key:
+        try:
+            from openai import OpenAI
+            print("DEBUG: Initializing OpenAI Client")
+            client = OpenAI(api_key=openai_key)
+            
+            system_instruction = (
+                "You are Siri, an empathetic and intelligent AI-powered safety voice assistant for the 'SafeHer' app. "
+                "The app is focused on Women Safety & Social Impact in India. Speak in a helpful, concise and direct manner. "
+                "Keep answers relatively short (under 4-5 sentences) and highly conversational."
+            )
+            
+            response = client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[
+                    {"role": "system", "content": system_instruction},
+                    {"role": "user", "content": user_msg}
+                ],
+                max_tokens=150
+            )
+            response_text = response.choices[0].message.content
+        except Exception as e:
+            err_msg = f"Error querying OpenAI API: {str(e)}"
+            print(err_msg)
+            response_text = err_msg
+            openai_key = None  # Fallback to Gemini if OpenAI fails
+
+    if not openai_key and gemini_key:
         try:
             from google import genai
             print("DEBUG: Initializing new google-genai Client")
@@ -290,9 +318,11 @@ async def chat_with_siri(request: schemas.ChatRequest):
             err_msg = f"Error querying Gemini API: {str(e)}"
             print(err_msg)
             response_text = err_msg
-    else:
+            gemini_key = None
+            
+    if not openai_key and not gemini_key:
         # Log a warning to Vercel console logs
-        print("WARNING: GEMINI_API_KEY environment variable is not set.")
+        print("WARNING: Neither OPENAI_API_KEY nor GEMINI_API_KEY environment variable is set.")
         
         # Local Smart Sentiment Rule Engine
         if is_distressed:
