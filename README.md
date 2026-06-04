@@ -1,6 +1,6 @@
 SafeHer – Women Safety & Empowerment Platform
 
-WEBSITE LINK: https://safeher-women.vercel.app/
+WEBSITE LINK:  https://safe-her-women.vercel.app
 
 OVERVIEW
 
@@ -10,6 +10,11 @@ help women stay safe, informed, and connected
 TECH STACK USED:
 
 Frontend: HTML, CSS, JavaScript , 
+
+Backend: Python, Fast API
+
 UI/UX - Responsive & Mobile First Design, 
+
 Maps & Location Services, 
+
 AI-Powered Assistance
