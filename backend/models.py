@@ -51,3 +51,4 @@ class CheckIn(Base):
     contact_name = Column(String, nullable=False)
     status = Column(String, default="active")  # active, completed, alarm
     start_time = Column(DateTime, default=datetime.datetime.utcnow)
+ 

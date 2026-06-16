@@ -55,3 +55,4 @@ server.listen(PORT, () => {
   console.log(`Server successfully started! Access the app here:`);
   console.log(`http://localhost:${PORT}/`);
 });
+ 

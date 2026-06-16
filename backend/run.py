@@ -7,3 +7,4 @@ if __name__ == "__main__":
     # Run the uvicorn server
     print(f"Starting SafeHer Backend Server on http://127.0.0.1:{port}")
     uvicorn.run("main:app", host="127.0.0.1", port=port, reload=True)
+ 

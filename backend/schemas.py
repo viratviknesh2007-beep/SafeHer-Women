@@ -81,3 +81,4 @@ class ChatResponse(BaseModel):
     response: str
     emotion_detected: Optional[str] = None
     is_distressed: bool
+ 

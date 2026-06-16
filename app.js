@@ -1892,3 +1892,4 @@ initLandingPredictorCoordinates();
 
 // Poll recent alerts every 20 seconds to display new entries and auto-expire old ones (>15 mins) dynamically
 setInterval(loadIncidents, 20000);
+ 
